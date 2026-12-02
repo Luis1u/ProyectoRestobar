@@ -1,0 +1,57 @@
+@import url("/css/Paleta.css"); /* colores del sistema */
+/* ==========================================
+   HISTORIAL DE PEDIDOS DEL MESERO
+   Las tarjetas (.pedidos, .pedido, .mesa, .datos, .producto...) vienen de
+   PedidosEspera.css, igual que en cocina y bar (también los estados y el total).
+   Aquí solo va lo propio del historial.
+   ========================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--c-fondo);
+  color: var(--c-oscuro);
+  font-family: var(--fuente);
+}
+
+/* Título centrado y fijo arriba */
+.encabezado-historial {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 12px 16px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.95);
+  border-bottom: 1px solid var(--c-borde);
+}
+
+.encabezado-historial h2 {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.encabezado-historial h3 {
+  margin-top: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--c-texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.lista-historial {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.resumen {
+  margin-bottom: 12px;
+  text-align: center;
+  color: var(--c-texto-suave);
+  font-size: 0.8rem;
+  font-weight: 600;
+}

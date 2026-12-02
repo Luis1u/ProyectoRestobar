@@ -1,0 +1,167 @@
+@import url("/css/Paleta.css"); /* colores del sistema */
+/* ==========================================
+   RESET Y CONFIGURACIÓN GENERAL
+   ========================================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    font-family: var(--fuente);
+    min-height: 100vh;
+    min-height: 100dvh; /* Adapta el alto dinámicamente en navegadores móviles */
+    
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    
+    /* POR DEFECTO (Vertical / Pantalla normal): Fijo sin scroll */
+    overflow: hidden; 
+    
+    /* Configuración del fondo */
+   
+    background-color: var(--c-fondo);
+}
+
+/* ==========================================
+   TARJETA CONTENEDORA (LOGIN)
+   ========================================== */
+/* Tarjeta blanca con borde fino, igual que el resto del sistema */
+.tarjeta-acceso {
+    background: var(--c-blanco);
+    border: 1px solid var(--c-borde);
+    border-radius: 14px;
+    padding: 35px 30px;
+    width: 100%;
+    max-width: 400px; /* Tamaño ideal para PC y tablets */
+    box-shadow: var(--sombra-flotante);
+    color: var(--c-oscuro);
+    text-align: center;
+}
+
+/* ==========================================
+   LOGO Y TÍTULO
+   ========================================== */
+/* El logo tiene letras blancas: va sobre una base oscura (igual que en el administrador) */
+.logo-login {
+    display: block;
+    max-width: 130px; /* Tamaño del logo */
+    height: auto;
+    margin: 0 auto 18px auto;
+    padding: 8px 14px;
+    background: var(--c-oscuro);
+    border-radius: 10px;
+}
+
+.tarjeta-acceso h2 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin-bottom: 25px;
+    color: var(--c-oscuro);
+}
+
+/* ==========================================
+   FORMULARIO E INPUTS
+   ========================================== */
+.campo-formulario {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.campo-formulario label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: var(--c-texto-medio);
+}
+
+.campo-formulario input {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 0.95rem;
+    color: var(--c-oscuro);
+    background-color: var(--c-blanco);
+    border: 1px solid var(--c-borde-fuerte);
+    border-radius: 8px;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+.campo-formulario input:focus {
+    border-color: var(--c-primario); /* Color de foco azul */
+    box-shadow: 0 0 0 3px var(--c-primario-suave);
+}
+
+.campo-formulario input::placeholder {
+    color: var(--c-texto-tenue);
+}
+
+/* ==========================================
+   MENSAJE DE ERROR Y BOTÓN
+   ========================================== */
+.error {
+    color: var(--c-peligro);
+    font-size: 0.85rem;
+    min-height: 20px; /* Evita saltos de diseño si no hay error */
+    margin-bottom: 15px;
+    text-align: center;
+}
+
+.boton-ingresar {
+    width: 100%;
+    padding: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--c-blanco);
+    background-color: var(--c-primario);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.25s ease, transform 0.1s ease;
+}
+
+.boton-ingresar:hover {
+    background-color: var(--c-primario-hover);
+}
+
+.boton-ingresar:active {
+    transform: scale(0.98);
+}
+
+/* ==========================================
+   RESPONSIVIDAD Y VOLTEO DE PANTALLA
+   ========================================== */
+
+/* En celulares muy pequeños en vertical */
+@media (max-width: 480px) {
+    .tarjeta-acceso {
+        padding: 25px 20px;
+    }
+
+    .logo-login {
+        max-width: 90px;
+    }
+
+    .tarjeta-acceso h2 {
+        font-size: 1.4rem;
+    }
+}
+
+/* AL VOLTEAR LA PANTALLA (Modo Horizontal/Landscape) o pantallas cortas */
+@media (orientation: landscape) and (max-height: 600px), (max-height: 500px) {
+    body {
+        overflow-y: auto; /* Activa el scroll vertical únicamente cuando falta espacio */
+        align-items: flex-start; /* Evita que el logo o el título se corten arriba al hacer scroll */
+        padding-top: 30px;
+        padding-bottom: 30px;
+    }
+}

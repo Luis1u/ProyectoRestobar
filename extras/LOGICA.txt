@@ -1,0 +1,717 @@
+=====================================================================================================
+   LOGICA DEL SISTEMA - Restobar Stella`s Sacur
+   Explicacion de cada tarea realizada, paso a paso y con ejemplos.
+   (Las historias y tareas por sprint estan en SPRINTS.txt)
+=====================================================================================================
+
+INDICE
+  1. Como esta organizado el proyecto
+  2. La base de datos que usa el flujo de pedidos
+  3. Los estados de un pedido (el "camino" de un pedido)
+  4. El tiempo real (websocket): quien avisa y quien escucha
+  5. HU20 Login y roles
+  6. HU15 / HU18 / HU19 Usuarios, productos y mesas
+  7. HU01 Crear un pedido
+  8. HU07 Cocina y bar ven los pedidos
+  9. HU08 / HU09 / HU10 Cambiar, filtrar y corregir estados
+ 10. HU03 Cancelar un pedido
+ 11. HU06 Pedidos listos y MARCAR ENTREGADO
+ 12. HU02 Editar un pedido
+ 13. HU04 Agregar productos a un pedido
+ 14. HU05 Historial del mesero
+ 15. HU11 / HU12 / HU13 / HU14 Caja: cobrar, ticket, revisar y corregir
+ 15b. HU21 / HU16 / HU17 Administrador: resumen en tiempo real y reportes PDF
+ 15c. Diseño: paleta de colores, mensajes y dialogos
+ 15d. Para llevar, delivery, clientes, repartidores y WhatsApp
+ 16. Problemas que se evitaron (doble clic, dos usuarios a la vez...)
+ 17. Scripts de apoyo (carpeta extras/)
+ 18. Un dia completo de ejemplo (todo junto)
+
+
+=====================================================================================================
+1. COMO ESTA ORGANIZADO EL PROYECTO
+=====================================================================================================
+
+  Carpeta        Que guarda                                     Ejemplo
+  -------------  ---------------------------------------------  -----------------------------------
+  Models/        Clases que hablan con UNA tabla de la BD       apedpro.js  -> tabla apedpro (pedidos)
+  Services/      Operaciones grandes que tocan VARIAS tablas    guardarPedido.js, cobrarMesa.js
+                 a la vez, dentro de una TRANSACCION
+  Routes/        Las direcciones (URL) de cada rol              Mesero.js -> /mesero/...
+  views/         Pantallas EJS (HTML con datos del servidor)    MeseroHistorial.ejs
+  public/js/     JavaScript que corre en el navegador           MeseroSeleccionProductos.js
+  public/js/socket/  JavaScript que ESCUCHA los avisos en       socket/CocineroPrincipal.js
+                 tiempo real
+  public/css/    Estilos (diseño responsive)                    PedidosEspera.css
+  extras/        Scripts de apoyo, pruebas y documentacion      pruebaCompleta.js, Tareas.txt
+
+  El recorrido de cualquier accion siempre es el mismo:
+
+    [Pantalla]  --clic-->  [public/js]  --fetch-->  [Routes]  -->  [Services / Models]  -->  [Base de datos]
+                                                       |
+                                                       +--> io.emit("aviso")  -->  [public/js/socket] de las
+                                                                                   OTRAS pantallas se actualizan
+
+  Ejemplo: el mesero toca "Enviar Pedido"
+    1. public/js/MeseroSeleccionProductos.js  -> enviarPedido() hace POST /mesero/guardar/pedido
+    2. Routes/Mesero.js                       -> llama a guardarPedidoTransaccional()
+    3. Services/guardarPedido.js              -> guarda mesa, stock, pedido y detalle en la BD
+    4. Routes/Mesero.js                       -> io.emit("nuevoPedidoCocina", ...)
+    5. public/js/socket/CocineroPrincipal.js  -> la tarjeta aparece sola en la pantalla del cocinero
+
+
+=====================================================================================================
+2. LA BASE DE DATOS QUE USA EL FLUJO DE PEDIDOS
+=====================================================================================================
+
+  amesloc  (mesas)
+    pamlcodmes  codigo de la mesa          amesloc-00000000005
+    camlnummes  numero que ve el mesero    5
+    camlestmes  LIBRE u OCUPADO
+
+  apedpro  (pedidos: la "cabecera")
+    pappcodped  codigo del pedido          apedpro-00000000012
+    fappcodmes  mesa del pedido
+    fappcodusu  mesero que lo hizo
+    fappcodcoc  cocinero que lo preparo    (se llena al "Marcar en preparacion")
+    fappcodbar  bartender que lo preparo
+    fappcodcaj  cajero que lo cobro        (null = todavia no se cobro)
+    fappcodpag  cobro con el que se pago   (nuevo, Sprint 4)
+    capptotpag  total del pedido (lo calcula el SERVIDOR)
+
+    Un pedido tiene DOS partes independientes: COCINA (comida) y BAR (bebida).
+    Cada parte tiene 2 columnas:
+      cappactcoc / cappactbar   "activa"  true  = la parte tiene productos
+                                          false = la parte se cancelo
+                                          null  = el pedido nunca tuvo esa parte
+      cappestcoc / cappestbar   "estado"  ESPERA / EN_PREPARACION / LISTO / ENTREGADO
+
+    Ejemplo: Mesa 5 pide 2 pizzas y 1 Paceña
+      cappactcoc = true   cappestcoc = ESPERA      (las pizzas)
+      cappactbar = true   cappestbar = ESPERA      (la Paceña)
+    Ejemplo: Mesa 8 pide solo 2 jugos
+      cappactcoc = null   cappestcoc = null        (no pidio comida)
+      cappactbar = true   cappestbar = ESPERA
+
+  adetped  (detalle: los productos de cada pedido)
+    fadpcodped  pedido     fadpcodpro  producto     cadpcandet  cantidad
+    cadpnotdet  nota ("SIN CEBOLLA")
+    cadpestdet  true = vigente / false = cancelado o reemplazado (queda como historial)
+
+  apagped  (cobros de caja, Sprint 4)
+    papgcodpag codigo del cobro, fapgcodmes mesa, fapgcodcaj cajero,
+    capgmetpag EFECTIVO/QR/TARJETA, capgmontot total, capgmonrec recibido,
+    capgcambio cambio, capgfecpag fecha, capghorpag hora
+
+  xnumcor  (correlativos)
+    Guarda el ultimo numero usado por tabla. siguienteCorrelativo("apedpro") hace en UNA sola
+    sentencia "sumar 1 y devolverlo", asi dos meseros nunca reciben el mismo codigo.
+    Ejemplo: cxncnumcor = 11  ->  devuelve "apedpro-00000000012"
+
+
+=====================================================================================================
+3. LOS ESTADOS DE UN PEDIDO (el "camino")
+=====================================================================================================
+
+  Cada parte (cocina o bar) recorre este camino por separado:
+
+     ESPERA  ------>  EN_PREPARACION  ------>  LISTO  ------>  ENTREGADO  ------>  (COBRADO en caja)
+       ^   (cocinero toma)   |    (cocinero termina)  |  (mesero entrega)
+       |                     |                      |
+       +---- volver a espera-+                      |
+                     ^--------- volver a preparacion+      ENTREGADO ya NO puede volver atras
+
+     Desde ESPERA el mesero tambien puede: EDITAR (HU02) o CANCELAR (HU03).
+     Una vez EN_PREPARACION, el mesero ya no puede editar ni cancelar ESA parte.
+
+  REGLA DE ORO: cada cambio de estado se hace con un UPDATE que exige el estado anterior.
+     UPDATE apedpro SET cappestcoc = 'LISTO'
+     WHERE pappcodped = $1 AND cappestcoc = 'EN_PREPARACION'
+  Si el pedido ya no estaba EN_PREPARACION, no se cambia nada (rowCount = 0) y se responde
+  "No se pudo actualizar". Asi un doble clic o dos cocineros a la vez NO rompen nada.
+
+
+=====================================================================================================
+4. EL TIEMPO REAL (websocket / socket.io)
+=====================================================================================================
+
+  El servidor "grita" un aviso con io.emit("nombre", datos) y TODAS las pantallas abiertas lo
+  reciben. Cada pantalla decide si le interesa (socket.on("nombre", ...)).
+
+  Aviso                     Lo envia                         Lo escuchan y hacen...
+  ------------------------  -------------------------------  --------------------------------------------
+  nuevoPedidoCocina/Bar     guardar / editar pedido          cocina/bar: agrega la tarjeta en EN ESPERA
+                                                             caja, historial, cancelar: recargan
+  pedidoActualizadoCocina/  editar pedido                    cocina/bar: reemplaza la tarjeta y la
+  Bar                                                        resalta en naranja "MODIFICADO"
+  pedidoCanceladoCocina/Bar cancelar / editar (vaciar parte) cocina/bar: quita la tarjeta
+  estadoPedidoCambiado      cocina, bar, marcar entregado    cocina/bar: quita o recarga la pestaña
+                            {idPedido, zona, estado}         mesero editando: aviso y recarga
+                                                             cancelar, historial, caja: recargan
+  pedidoListo               cocina/bar marca LISTO           menu del mesero: sonido + contador +1
+  pedidoListoVisual         cocina/bar marca LISTO           "Pedidos listos": aparece la tarjeta
+  restarPedidoListo         entregado / volver a preparacion menu del mesero dueño: contador -1
+  eliminarPedidoListo       volver a preparacion             "Pedidos listos": quita la tarjeta
+  pedidoEntregado           marcar entregado                 "Pedidos listos": boton -> "✓ ENTREGADO"
+  stockActualizado          guardar, editar, cancelar        pantalla de productos: actualiza stock
+  estadoMesaCambiado        guardar, cancelar, cobrar        mesas del mesero: color LIBRE/OCUPADO
+  mesaCobrada               cobrar                           caja, historial y administrador: recargan
+  cobroCorregido            corregir cobro                   caja: recarga
+
+  Ejemplo: el cocinero DANILO toca "Marcar en preparacion" en el pedido #12
+    -> el servidor emite estadoPedidoCambiado {idPedido: "apedpro-...12", zona: "COCINA", estado: "EN_PREPARACION"}
+    -> el otro cocinero LUCAS ve que la tarjeta #12 desaparece de su pestaña EN ESPERA
+    -> si el mesero estaba editando ese pedido, le sale "La cocina acaba de tomar este pedido. Recargando..."
+    -> en "Cancelar Pedido" el boton cambia a "Comida en Preparacion" (deshabilitado)
+
+  Para no recargar 2 veces cuando llegan 2 avisos juntos (ej. cocina y bar), las pantallas
+  esperan 300 ms antes de recargar (setTimeout + clearTimeout).
+
+
+=====================================================================================================
+5. HU20 LOGIN Y ROLES
+=====================================================================================================
+
+  Archivo: Routes/Login.js  +  middlewares/auth.js
+
+  Logica:
+  1. Se busca el usuario por su login y se revisa que el usuario Y la persona esten activos.
+  2. Primer ingreso (causactpas = true): la clave es el carnet (CI) y se pide crear una nueva.
+     La nueva clave se guarda ENCRIPTADA con bcrypt (nunca en texto plano).
+  3. Ingresos normales: bcrypt.compare(clave escrita, clave encriptada).
+  4. Si es correcta se guarda la sesion { codigo, nombre, apellidoPaterno, rol } y se manda a
+     su pantalla segun el rol:
+        MESERO -> /mesero/principal       COCINERO -> /cocinero/principal
+        BARTENDER -> /bartender/principal ADMINISTRADOR -> /administrador/principal
+        CAJERO -> /cajero/principal   (agregado en el Sprint 4)
+  5. app.js protege cada ruta: estaAutenticado (hay sesion) + verificarRol('MESERO')...
+     Ejemplo: un MESERO que escribe /cajero/principal en el navegador es mandado al login.
+
+
+=====================================================================================================
+6. HU15 / HU18 / HU19 USUARIOS, PRODUCTOS Y MESAS (administrador)
+=====================================================================================================
+
+  Cada uno tiene su Model (aususis.js, aproduc.js, amesloc.js) con grabar, modificar, eliminar
+  (desactivar) y lista. "Eliminar" NO borra la fila: pone el estado en false, asi los pedidos
+  viejos que usan ese producto o mesa no se rompen.
+
+  Ejemplo: se "elimina" la mesa 20 -> camlactmes = false -> ya no aparece para hacer pedidos,
+           pero el historial de pedidos de la mesa 20 sigue existiendo.
+
+
+=====================================================================================================
+7. HU01 CREAR UN PEDIDO
+=====================================================================================================
+
+  Pantallas: Nuevo Pedido (mesas) -> Cantidad de personas -> Seleccion de productos
+  Archivos:  views/MeseroSeleccionProductos.ejs, public/js/MeseroSeleccionProductos.js,
+             Routes/Mesero.js (/guardar/pedido), Services/guardarPedido.js
+
+  En el NAVEGADOR (carrito):
+  - El carrito es una lista:  [{ codigo, nombre, precio, cantidadCompra, subtotal, nota, stock }]
+  - "+" en un producto: si ya esta en el carrito suma 1, si no lo agrega. Nunca pasa del stock.
+  - La nota se escribe en una caja que aparece ARRIBA de la pantalla (el teclado del celular
+    no la tapa). Se guarda en MAYUSCULAS.
+  - Al abrir la pantalla se carga sola la primera categoria.
+
+  En el SERVIDOR (Services/guardarPedido.js), TODO en UNA transaccion (BEGIN ... COMMIT):
+    1. Validar: que haya productos y que cada cantidad sea un entero mayor a 0.
+    2. Tomar la mesa:  UPDATE amesloc SET 'OCUPADO' WHERE mesa = $1 AND estado = 'LIBRE'
+       Si dos meseros eligen la misma mesa a la vez, solo uno lo logra; el otro recibe
+       "La mesa ya cuenta con un pedido".
+    3. Descontar stock:  UPDATE aproduc SET stock = stock - 2 WHERE producto = $1 AND stock >= 2
+       Si no alcanza, se deshace TODO (ROLLBACK) y se avisa cuanto queda.
+    4. Ver si hay comida y/o bebida (para activar cocina y/o bar).
+    5. Crear la cabecera (fecha y hora automaticas) y las filas del detalle.
+    6. Calcular el total CON LOS PRECIOS DE LA BD (no el que manda el navegador).
+    7. COMMIT. Recien ahi se avisa por socket a cocina, bar, meseros (stock y mesa).
+
+  Ejemplo:
+    Mesa 5, 3 personas. Carrito: 2 x PIZZA HAWAIANA (Bs. 55) nota "SIN CEBOLLA", 1 x PACEÑA (Bs. 20)
+    - Stock de la pizza: 20 -> 18.  Stock de la Paceña: 48 -> 47
+    - apedpro: cocina activa en ESPERA, bar activo en ESPERA, total = 2*55 + 1*20 = Bs. 130
+    - Aunque alguien mande "total: 1" desde el navegador, se guarda 130.
+    - Cocina ve: MESA 5 / 2x PIZZA HAWAIANA / ⚠ SIN CEBOLLA
+    - Bar ve:    MESA 5 / 1x PACEÑA 620 ML
+    - Los demas meseros ven que la mesa 5 se pone en rojo (OCUPADO) y que el stock bajo.
+
+
+=====================================================================================================
+8. HU07 COCINA Y BAR VEN LOS PEDIDOS
+=====================================================================================================
+
+  Archivos: views/CocineroPrincipal.ejs, public/js/CocineroPrincipal.js,
+            public/js/socket/CocineroPrincipal.js  (el bar es igual con su propio archivo)
+
+  - La pagina tiene pestañas; cada una se carga por fetch dentro de <main id="contenedor-pedidos">.
+  - itemsDelPedido() trae SOLO los productos de COMIDA (cocina) e itemsDelPedidoBar() SOLO
+    los de BEBIDA (bar). Asi el bartender nunca ve las pizzas.
+  - Un pedido nuevo llega por socket y se agrega a la grilla SOLO si el cocinero esta en la
+    pestaña EN ESPERA (antes se agregaba en cualquier pestaña y fuera de la grilla).
+  - Las notas se "escapan" (esc()) para que un texto con < > no rompa la tarjeta.
+
+
+=====================================================================================================
+9. HU08 / HU09 / HU10 CAMBIAR, FILTRAR Y CORREGIR ESTADOS
+=====================================================================================================
+
+  HU09 Filtrar: pestañas EN ESPERA / EN PREPARACION / LISTOS, cada una con su ruta y su vista.
+
+  HU08 Cambiar estado (botones de la tarjeta):
+     EN ESPERA        -> "Marcar en preparacion"  (guarda quien es el cocinero)
+     EN PREPARACION   -> "Marcar listo"  /  "Volver a espera"
+     LISTOS           -> "Volver a preparacion"  (si ya esta ENTREGADO: solo la etiqueta)
+
+  Logica del tiempo real en cocina/bar:
+     - Si estoy en EN ESPERA y otro cocinero toma un pedido -> la tarjeta se va con una animacion.
+     - Si estoy en EN PREPARACION o LISTOS y algo cambia     -> la pestaña se recarga sola.
+     - Si al tocar un boton el pedido ya habia cambiado (otro lo tomo, el mesero lo entrego)
+       -> sale el mensaje y la pestaña se recarga para mostrar la verdad.
+
+  Problema resuelto "respuestas viejas":
+     El cocinero toca "Marcar listo" -> su pantalla pide la pestaña LISTOS.
+     Al mismo tiempo llega el aviso por socket -> la pantalla pide EN PREPARACION.
+     Si la respuesta de EN PREPARACION llegaba ultima, se pintaba la pestaña equivocada.
+     Solucion: se guarda urlActual (la ultima pestaña pedida) y si llega una respuesta de otra
+     URL se ignora:   if (url !== urlActual) return;
+
+  HU10 Corregir: "Volver a espera" (quita al cocinero asignado) y "Volver a preparacion".
+     Desde el Sprint 3: un pedido ENTREGADO ya no puede volver a preparacion, porque la consulta
+     exige  cappestcoc = 'LISTO'  y ENTREGADO no es LISTO.
+
+
+=====================================================================================================
+10. HU03 CANCELAR UN PEDIDO
+=====================================================================================================
+
+  Archivos: views/PedidosCancelarMesero.ejs, Services/cancelarPedidoMesero.js
+
+  - Solo aparecen los pedidos del mesero donde alguna parte sigue en ESPERA.
+  - Botones: Cancelar Comida / Cancelar Bebida / Cancelar Ambos
+    (si una parte ya esta EN_PREPARACION su boton sale deshabilitado).
+
+  Transaccion:
+    1. Apagar la parte (cappactcoc = false) SOLO si es del mesero y sigue en ESPERA.
+    2. Marcar sus productos como cancelados (cadpestdet = false) y devolver el stock.
+    3. Recalcular el total del pedido (Sprint 3: antes quedaba el monto viejo).
+    4. Si ya no queda ni comida ni bebida activa -> la mesa vuelve a LIBRE.
+
+  Ejemplo: Mesa 5 (2 pizzas + 1 Paceña). Cancela solo la bebida.
+    - Stock de la Paceña: 47 -> 48 (vuelve)
+    - Total: 130 -> 110
+    - La mesa sigue OCUPADA (todavia hay comida)
+    - El bar ve que la tarjeta de la mesa 5 desaparece
+  Si despues cancela la comida -> la mesa 5 vuelve a LIBRE y se pone verde para todos.
+
+  Tiempo real: la pantalla se recarga si cocina/bar toma un pedido o si se crea, edita o
+  cancela uno desde otro celular.
+
+
+=====================================================================================================
+11. HU06 PEDIDOS LISTOS Y MARCAR ENTREGADO
+=====================================================================================================
+
+  Archivos: views/MeseroPedidosListos.ejs, Routes/Mesero.js (/pedidosListos, /marcarEntregado)
+
+  - El mesero ve SOLO sus pedidos LISTOS, separados por zona (COCINA / BAR) y con filtro.
+  - El menu principal tiene un contador; suena un audio distinto para cocina y para bar.
+
+  Marcar entregado:
+    1. Clic en "✓ Marcar Entregado" -> confirmacion:
+       "¿Estas seguro de marcar como ENTREGADO la COMIDA del pedido #12 (mesa 5)?
+        Despues ya no se podra volver atras."
+    2. POST /mesero/marcarEntregado/:idPedido/:zona
+       UPDATE ... SET cappestcoc = 'ENTREGADO' WHERE pedido AND mesero dueño AND estado = 'LISTO'
+    3. La tarjeta NO desaparece: el boton se cambia por la etiqueta "✓ ENTREGADO".
+       Los que faltan entregar salen primero; los entregados de HOY quedan al final.
+    4. Avisos: cocina/bar cambian el boton "Volver a preparacion" por "✓ ENTREGADO",
+       el contador del menu baja 1 (solo en la pantalla del mesero dueño) y el historial se actualiza.
+
+  Ejemplo: Mesa 5. Cocina marca LISTO las pizzas -> al mesero LUIS le suena el aviso y su contador
+  pasa a 1. LUIS entrega y marca -> contador 0. El cocinero ve "✓ ENTREGADO" en LISTOS y ya no
+  puede devolverlo. Si otro mesero intenta entregarlo: "No se pudo marcar entregado".
+
+
+=====================================================================================================
+12. HU02 EDITAR UN PEDIDO
+=====================================================================================================
+
+  Archivos: views/MeseroEditarOAgregarPed.ejs (mis mesas), Routes/Mesero.js,
+            Services/editarPedido.js, views/MeseroSeleccionProductos.ejs (modo EDITAR)
+
+  1. "Mis mesas": mesas OCUPADAS con un pedido activo de ESTE mesero y sin cobrar.
+  2. Al tocar una mesa se busca su ultimo pedido activo y se decide que parte se puede editar:
+         seccionEditable = la parte NO existe  o  sigue en ESPERA
+     - Las dos editables      -> carrito con comida y bebida, todas las categorias.
+     - Solo bebida editable   -> carrito solo con bebidas, solo categorias de BEBIDA y
+                                 el icono ⚠ explica: "La cocina ya esta preparando la comida...".
+     - Ninguna editable       -> se abre un pedido NUEVO para la misma mesa (ver HU04).
+  3. Stock maximo al editar = stock libre + lo que el pedido YA tenia apartado.
+     Ejemplo: quedan 0 pizzas en stock, pero el pedido ya tiene 2 -> puede tener hasta 2.
+
+  Al guardar (Services/editarPedido.js, una transaccion):
+    1. Bloquear el pedido con SELECT ... FOR UPDATE.
+       Si el cocinero toca "Marcar en preparacion" justo ahora, ESPERA a que termine la edicion.
+    2. Revisar que el pedido sea del mesero y que los productos sean de una parte editable.
+       Si la cocina lo tomo mientras tanto -> "YA_TOMADO" y la pantalla se recarga.
+    3. Ajustar el stock SOLO por la DIFERENCIA:
+         antes 2 pizzas, ahora 3   -> se descuenta 1 pizza
+         antes 1 Paceña, ahora 0   -> se devuelve 1 Paceña
+    4. Las filas viejas del detalle quedan cadpestdet = false (historial) y se insertan las nuevas.
+    5. Actualizar la cabecera (partes activas, personas) y recalcular el total.
+    6. Avisar a cocina/bar segun lo que paso con cada parte:
+         tenia y sigue teniendo  -> ACTUALIZADO (tarjeta reemplazada y resaltada "MODIFICADO")
+         no tenia y ahora tiene  -> NUEVO       (aparece la tarjeta)
+         tenia y ahora no tiene  -> CANCELADO   (se quita la tarjeta)
+
+  Ejemplo completo:
+    Mesa 5 tenia 2 pizzas + 1 Paceña (las dos partes en ESPERA).
+    El cliente cambia: 3 pizzas y nada de bebida.
+    - Stock pizza -1, stock Paceña +1
+    - cappactbar = false (bebida vaciada), total = 3*55 = Bs. 165
+    - Cocina: la tarjeta de la mesa 5 se reemplaza (3x) con borde naranja "MODIFICADO"
+    - Bar: la tarjeta de la mesa 5 desaparece
+
+
+=====================================================================================================
+13. HU04 AGREGAR PRODUCTOS A UN PEDIDO YA REGISTRADO
+=====================================================================================================
+
+  Dos casos:
+  a) La parte sigue en ESPERA (o el pedido no tenia esa parte) -> se agrega al MISMO pedido
+     desde editar. Ejemplo: la mesa 8 solo pidio jugos; luego pide una hamburguesa -> el mismo
+     pedido abre su parte de COCINA y la cocina recibe la tarjeta.
+  b) Cocina y bar ya tomaron todo -> /mesero/agregarPedido/:mesa abre un carrito vacio y se
+     guarda como pedido NUEVO en la misma mesa (datosMesa.agregar = true).
+     En ese caso la mesa no tiene que estar LIBRE: debe estar OCUPADA y tener un pedido
+     activo de ESE mesero (otro mesero no puede agregar en su mesa).
+  c) Si solo UNA parte fue tomada, el icono ⚠ ofrece el enlace "Hacer un pedido nuevo para esta mesa".
+
+
+=====================================================================================================
+14. HU05 HISTORIAL DEL MESERO
+=====================================================================================================
+
+  Archivos: views/MeseroHistorial.ejs (titulo centrado, fecha de hoy),
+            views/MeseroHistorialLista.ejs (tarjetas), public/js/socket/MeseroHistorial.js
+
+  - Solo pedidos de HOY y solo del mesero que inicio sesion.
+  - Una sola consulta trae las cabeceras con los nombres de MESERO, COCINERO y BARTENDER
+    (LEFT JOIN, porque el cocinero puede no existir todavia) y otra trae TODOS los productos
+    de esos pedidos (en vez de una consulta por pedido).
+  - Cada parte se muestra como:  activa = true  -> su estado (EN ESPERA, LISTO, ENTREGADO...)
+                                 activa = false -> CANCELADO
+                                 activa = null  -> no se muestra
+  - CAJA: POR COBRAR / COBRADO (no se muestra si el pedido se cancelo completo).
+
+  Ejemplo de tarjeta:
+     MESA 5
+     PEDIDO #: 12   HORA: 14:20   PERSONAS #: 3   MESERO: LUIS CALIZAYA
+     CAJA: [COBRADO]
+     COCINA: [ENTREGADO] DANILO NIEVES
+     BAR:    [CANCELADO]
+     2x PIZZA HAWAIANA  ⚠ SIN CEBOLLA
+     TOTAL  Bs. 110.00
+
+  Tiempo real: la lista se recarga sola con cualquier cambio de pedido o cobro.
+
+
+=====================================================================================================
+15. HU11 / HU12 / HU13 / HU14 CAJA
+=====================================================================================================
+
+  Archivos: Routes/Cajero.js, Models/apagped.js, Services/cobrarMesa.js, Services/ticketPDF.js,
+            views/CajeroPrincipal.ejs, CajeroPorCobrar.ejs, CajeroCobrados.ejs,
+            public/js/CajeroPrincipal.js, public/js/socket/CajeroPrincipal.js
+
+  Se cobra por MESA (no por pedido): si la mesa hizo un pedido adicional, todo sale en una cuenta.
+
+  HU11 POR COBRAR
+    - Pedidos activos y sin cobrar (fappcodcaj IS NULL), agrupados por mesa en la ruta.
+    - listaParaCobrar = en todos los pedidos de la mesa, cada parte esta
+      ENTREGADA, CANCELADA o no existe.
+      Si no: la tarjeta muestra "Faltan entregar productos" (sin boton).
+
+  HU12 COBRAR
+    En el navegador:
+      - Ventana arriba de la pantalla: TOTAL, metodo (Efectivo / QR / Tarjeta).
+      - Efectivo: al escribir el monto se calcula el cambio, o "Falta Bs. X" en rojo.
+      - Confirmacion: "¿Seguro de cobrar Bs. 196.00 de la mesa 5 con EFECTIVO?"
+      - La pestaña del ticket se abre EN EL MISMO CLIC (si se abre despues, el navegador la bloquea).
+    En el servidor (Services/cobrarMesa.js, una transaccion):
+      1. Bloquear los pedidos sin cobrar de la mesa (FOR UPDATE).
+         Dos cajeros a la vez: el segundo espera y despues ya no encuentra nada -> "ya fue cobrada".
+      2. Si algo no esta entregado -> FALTA_ENTREGAR.
+      3. Recalcular los totales con los precios actuales y sumarlos.
+      4. calcularPago(): EFECTIVO -> recibido >= total, cambio = recibido - total
+                         QR / TARJETA -> recibido = total, cambio = 0
+      5. Guardar el cobro en apagped, marcar los pedidos (fappcodcaj, fappcodpag)
+         y dejar la mesa LIBRE.
+      6. Avisos: estadoMesaCambiado LIBRE (meseros) y mesaCobrada (cajas e historial).
+
+    Ejemplo:
+      Mesa 5: pedido #12 (2 pizzas = 110, entregado) + pedido #15 adicional (2 Paceñas = 40, entregado)
+      Total = Bs. 150. Paga con Bs. 200 en efectivo -> cambio Bs. 50.
+      Se crea apagped-00000000001, los pedidos 12 y 15 quedan con ese cobro y la mesa 5 queda LIBRE.
+      Si paga con Bs. 140 -> "El monto recibido no alcanza (total Bs. 150.00)" y no se guarda nada.
+
+    Ticket PDF (Services/ticketPDF.js):
+      - Ancho de impresora termica de 80 mm (ANCHO_MM = 80; para 58 mm cambiar ese numero).
+      - Alto segun la cantidad de productos: 170 + 32 por producto (no gasta papel de mas).
+      - Productos agrupados: si se pidio PACEÑA en 2 pedidos, sale "2 x PACEÑA" en una linea.
+      - Contenido: negocio, cobro #, mesa, fecha, hora, mesero, cajero, productos con c/u y
+        subtotal, TOTAL, metodo, recibido, cambio y "¡Gracias por su visita!".
+
+  HU13 COBRADOS HOY
+    - Cobros de hoy, del mas nuevo al mas viejo, con boton "Ver ticket" para reimprimir.
+    - Arriba: COBRADO HOY (cantidad) y el total por metodo, para cuadrar la caja.
+      Ejemplo: COBRADO HOY (2) Bs. 226.00  ·  EFECTIVO: Bs. 196.00  QR: Bs. 30.00
+
+  HU14 CORREGIR
+    - Se puede cambiar el metodo y el monto recibido; el total NO cambia.
+    - Usa la misma calcularPago() del cobro, asi las reglas son iguales.
+      Ejemplo: se registro EFECTIVO pero pago con QR -> se corrige a QR, el cambio pasa a 0.
+    - No se puede ANULAR un cobro (la mesa ya pudo usarse para otro cliente).
+
+
+=====================================================================================================
+15b. HU21 / HU16 / HU17 ADMINISTRADOR: RESUMEN EN TIEMPO REAL Y REPORTES PDF
+=====================================================================================================
+
+  Archivos: Routes/Administrador.js (resumen, pedidos de hoy), Routes/Reporte.js (reportes),
+            Models/reportes.js (todas las consultas), Services/reportePDF.js (arma el PDF),
+            Services/formato.js (funciones compartidas: hoy, fechaCorta, bs, numero, estadoSeccion),
+            views/AdministradorResumen.ejs, AdministradorPedidos.ejs, ReporteDialogo.ejs,
+            public/js/ReportesAdmin.js, public/js/socket/Principal_Administracion.js
+
+  HU21 RESUMEN (lo primero que ve el administrador al entrar)
+    La ruta /administrador/resumen hace 10 consultas A LA VEZ (Promise.all) y arma:
+      - Tarjetas: Ventas de hoy, Ticket promedio (ventas / cobros), Por cobrar (monto y mesas),
+                  Pedidos de hoy (y cancelados), Mesas ocupadas (x de y)
+      - Estado de mesas: un cuadrito por mesa, verde LIBRE / rojo OCUPADO
+      - Cocina y bar ahora: cuantos pedidos hay EN ESPERA, EN PREPARACION y LISTOS
+      - Ventas de los ultimos 7 dias: barras (el dia que mas vendio mide 100%)
+        generate_series crea los 7 dias aunque alguno no tenga ventas (sale en 0)
+      - Mas vendidos hoy (top 5), Stock bajo (5 o menos; si es 0 dice AGOTADO),
+        Cobros por metodo hoy y Meseros de hoy (pedidos atendidos y monto ya cobrado)
+
+    Ejemplo: hoy hubo 2 cobros (Bs. 150 y Bs. 58)
+      Ventas de hoy = Bs. 208 · 2 cobro(s)     Ticket promedio = 208 / 2 = Bs. 104
+      Si la mesa 7 tiene un pedido de Bs. 40 sin cobrar -> Por cobrar = Bs. 40 en 1 mesa
+      Si quedan 3 PIZZA ESPECIAL -> aparece en Stock bajo con un 3 naranja
+
+    TIEMPO REAL: el resumen tiene id="resumen-admin". El socket del administrador escucha
+    los avisos de pedidos, mesas, stock y cobros; si el resumen esta en pantalla lo recarga
+    (esperando medio segundo por si llegan varios avisos juntos). Si el administrador esta
+    llenando un formulario NO se recarga nada, para no borrar lo que escribe.
+    Lo mismo con "Pedidos de hoy" (id="pedidos-admin").
+
+  HU17 PEDIDOS DE HOY
+    Menu "Pedidos" -> tabla con TODOS los pedidos de hoy de todos los meseros: pedido #, hora,
+    mesa, mesero, estado de cocina, de bar y de caja, y total. Tiene buscador (filtrarTabla) y
+    un boton "Reporte PDF". (Antes ese menu apuntaba a /pedido/lista, que no existia.)
+
+  REPORTES PDF (menu REPORTES arriba)
+    1. Al elegir por ejemplo "Reporte de Ventas", abrirDialogoReporte("ventas") pide al servidor
+       /reporte/dialogo/ventas: el formulario de filtros (views/ReporteDialogo.ejs).
+    2. El administrador elige los filtros y toca "Generar PDF".
+    3. generarReporte() abre en otra pestaña:  /reporte/pdf/ventas?desde=2026-11-01&hasta=2026-11-19&metodo=TODOS
+    4. Routes/Reporte.js busca "ventas" en el objeto REPORTES, lee los filtros (si un filtro viene
+       mal se usa el valor por defecto: fecha mala -> hoy, metodo raro -> TODOS) y arma:
+          { filtros, resumen: [["Total vendido","Bs. 208.00"], ...], tablas: [ {titulo, columnas, filas} ] }
+    5. Services/reportePDF.js dibuja SIEMPRE igual cualquier reporte:
+          logo + negocio + "Generado el ... por ..." -> titulo y filtros -> cuadritos de resumen
+          -> cada tabla con encabezado oscuro y filas "cebra" -> "Pagina 1 de 3" al pie.
+       Si una tabla no entra en la hoja, sigue en la siguiente y REPITE el encabezado.
+       El ancho de cada columna es una proporcion (ancho: 2 = el doble que ancho: 1).
+
+    Reportes disponibles y sus filtros:
+      Ventas      desde / hasta (atajos: Hoy, Ultimos 7 dias, Este mes), metodo de pago
+                  -> resumen (total, cobros, ticket promedio, promedio por dia) + ventas por dia,
+                     por metodo, productos vendidos, por mesero y detalle de cobros con TOTAL
+      Pedidos     desde / hasta, mesero -> detalle con estados + 10 productos mas pedidos
+      Productos   categoria, estado, "solo stock bajo"
+      Categorias  tipo (COMIDA / BEBIDA)
+      Mesas       estado (LIBRE / OCUPADO)
+      Personas    estado (activos / inactivos)
+      Usuarios    rol y estado
+
+    Para agregar un reporte nuevo: una entrada mas en REPORTES (Routes/Reporte.js), sus
+    filtros en ReporteDialogo.ejs y una linea en el menu. El PDF no hay que tocarlo.
+
+  "Vendido" significa: producto de un pedido NO cancelado (cadpestdet = true).
+
+
+=====================================================================================================
+15c. DISEÑO: PALETA, MENSAJES Y DIALOGOS
+=====================================================================================================
+
+  public/css/Paleta.css define TODOS los colores con nombre. Cada CSS la importa en su primera linea:
+      @import url("/css/Paleta.css");
+  y en vez de escribir un color escribe su nombre:   color: var(--c-texto-suave);
+
+    --c-primario      azul de TODAS las acciones (enviar, cobrar, marcar listo...)
+    --c-oscuro        texto principal y encabezados oscuros (MESA 5)
+    --c-texto-suave   etiquetas y datos secundarios
+    --c-borde         borde de tarjetas y tablas
+    --c-exito / --c-aviso / --c-peligro (+ -suave y -borde): SOLO estados
+         LIBRE, LISTO, COBRADO -> exito      EN ESPERA, notas, stock bajo -> aviso
+         OCUPADO, CANCELADO, errores -> peligro
+  Si mañana se quiere otro azul, se cambia UNA linea en Paleta.css y cambia todo el sistema.
+
+  Mensajes (una sola forma en todo el sistema)
+    En el servidor:  res.render("MensajePagina", { tipo: "exito", titulo, texto, botones })
+                     (adentro usa views/parciales/Mensaje.ejs)
+    En el navegador: await avisar("No hay stock", "error");
+                     if (await confirmar("¿Cobrar Bs. 150 de la mesa 5?")) { ... }
+                     notificar("Se ajustó tu pedido");   // aviso chico que se va solo
+    Ejemplo: al cancelar, antes salia la ventana gris del navegador; ahora sale la ventana del
+    sistema con icono, titulo "Cancelar pedido" y botones "Volver" / "Sí, cancelar".
+
+
+=====================================================================================================
+15d. PARA LLEVAR, DELIVERY, CLIENTES, REPARTIDORES Y WHATSAPP
+=====================================================================================================
+
+  Archivos: Models/aclient.js, Models/arepart.js, Routes/Cliente.js, Routes/Repartidor.js,
+            Routes/Administrador.js (delivery), Routes/Mesero.js (para llevar), Services/guardarPedido.js,
+            Services/entregaDelivery.js, Services/whatsapp.js, Services/avisosPedido.js, Models/sqlComun.js
+
+  TRES TIPOS DE PEDIDO (columna apedpro.capptipped)
+     LOCAL     pedido de una mesa            lo hace el mesero          (como siempre)
+     LLEVAR    para llevar, sin mesa         lo hace el mesero          eligiendo un cliente registrado
+     DELIVERY  entrega a domicilio           lo crea el ADMINISTRADOR   eligiendo cliente, mesero y repartidor
+
+  Por que "mesas especiales": todos los listados y cobros ya existentes unen el pedido con su mesa.
+  En vez de tocar decenas de consultas, los pedidos sin mesa usan 2 mesas falsas que nadie ve:
+     amesloc-PARALLEVAR (texto "PARA LLEVAR")   y   amesloc-DELIVERY (texto "DELIVERY")
+  No son mesas reales: no aparecen en la lista de mesas, ni en el resumen, y nunca quedan OCUPADAS,
+  asi que muchos pedidos para llevar a la vez NO se bloquean entre si.
+
+  El titulo de la tarjeta lo arma una sola pieza de SQL (Models/sqlComun.js, TITULO_PEDIDO):
+     pedido de mesa -> "5"  (la pantalla lo muestra como "MESA 5")
+     para llevar    -> "PARA LLEVAR - MARIA LOPEZ"
+     delivery       -> "DELIVERY - MARIA LOPEZ"
+  etiquetaMesa() (en Services/formato.js y public/js/Formato.js) decide: si es un numero agrega "MESA".
+
+  CLIENTES (administrador: Personas > Clientes)
+     Nombre o razon social, NIT/carnet (opcional, no se repite), celular y direccion habitual.
+     "Eliminar" solo desactiva: los pedidos viejos del cliente siguen existiendo.
+     Cuando el administrador agrega o cambia un cliente, el servidor avisa por socket (clienteCambiado)
+     y la lista del mesero que esta eligiendo cliente se recarga sola.
+
+  REPARTIDORES (administrador: Personas > Repartidores)
+     Un repartidor es una PERSONA ya registrada + su vehiculo (moto, bicicleta, auto, a pie).
+     Para registrarlo la persona debe tener celular: es el numero al que se manda el WhatsApp.
+
+  PARA LLEVAR (mesero)
+     1. En "Nuevo pedido" hay una tarjeta ancha "Para llevar" encima de las mesas.
+     2. Elige un cliente de la lista (con buscador por nombre o celular).
+     3. Se abre la misma pantalla de productos que un pedido de mesa (el icono de aviso muestra el cliente).
+     4. Al enviar: se valida que el cliente exista y este activo, se descuenta el stock y se avisa a cocina/bar.
+     Ejemplo: Maria Lopez pide 2 pizzas para llevar -> cocina ve "PARA LLEVAR - MARIA LOPEZ / 2x PIZZA".
+     Ninguna mesa cambia de color.
+
+  DELIVERY (administrador: Pedidos > Nuevo delivery)
+     Paso 1: elige cliente (la direccion se completa sola y se puede cambiar), mesero y repartidor.
+     Paso 2: elige los productos (misma pantalla del mesero, en modo DELIVERY, pero con rutas del administrador).
+     Al guardar: el pedido queda A NOMBRE DEL MESERO elegido (aparece en SU historial y en SUS pedidos listos),
+     con el repartidor y la direccion. El servidor siempre lo guarda como DELIVERY aunque el navegador mande
+     otra cosa, y el mesero NO puede crear deliveries por su cuenta.
+     Tiempo real: cocina y bar ven "DELIVERY - MARIA LOPEZ", y el mesero asignado recibe el aviso
+     "Te asignaron un pedido delivery" (evento deliveryAsignado).
+
+  WHATSAPP AL REPARTIDOR (al CREAR el delivery) + ENTREGA
+     Apenas el administrador guarda el delivery, el servidor arma y manda el mensaje al repartidor
+     (Services/entregaDelivery.js), asi ya sabe a donde ir mientras cocina y bar preparan el pedido:
+
+         *RESTOBAR SACUR - DELIVERY #10*
+         Hola JUAN PEREZ, este pedido esta listo para llevar:
+         *Cliente:* MARIA LOPEZ   *Celular:* 71234567   *Direccion:* CALLE FALSA 123
+         *Pedido:*  - 2 x PIZZA HAWAIANA (SIN CEBOLLA)   - 1 x COCA COLA 3 LTS
+         *Total del pedido:* Bs. 140.00      Mesero a cargo: DAVID MOLLO
+
+     Hay 2 formas de enviarlo (Services/whatsapp.js):
+       a) AUTOMATICA: si en el archivo .env estan WHATSAPP_TOKEN y WHATSAPP_PHONE_ID (API oficial de Meta),
+          se envia solo y el administrador ve "Los datos se enviaron por WhatsApp a Juan".
+       b) SEMI-AUTOMATICA (la que funciona sin configurar nada): el administrador ve "Abrir WhatsApp"; se abre
+          el chat del repartidor (https://wa.me/59171230000?text=...) con el mensaje listo y solo toca "Enviar".
+     El celular se completa con el codigo de pais (591 para Bolivia): "7123-4567" -> 59171234567.
+     Importante: la API de WhatsApp solo deja escribir libremente a quien te escribio en las ultimas 24 horas;
+     para el primer mensaje exige una plantilla aprobada por Meta (por eso hay un respaldo manual).
+     Para pedidos de mesa o para llevar no se manda ningun WhatsApp.
+
+     Despues, el delivery pasa por los estados de siempre (cocina/bar: espera -> preparacion -> listo).
+     En "Pedidos Listos" el mesero ve el repartidor y el boton "Entregar al repartidor"; cada parte
+     (comida, bebida) se entrega por separado. El mesero ya no hace nada de WhatsApp.
+
+  CAJA
+     Las mesas se cobran JUNTAS (todos sus pedidos en una cuenta). Los pedidos para llevar y delivery se cobran
+     de a UNO, porque cada uno es de un cliente distinto: cada tarjeta lleva su titulo y el boton Cobrar manda el
+     codigo del pedido. Si alguien intenta cobrar "todo el delivery" sin elegir pedido, se rechaza.
+     Cobrar un pedido sin mesa no libera ninguna mesa ni avisa "mesa libre".
+     Ejemplo: Delivery de Bs. 140 pagado con Bs. 200 -> cambio Bs. 60; el ticket PDF dice "DELIVERY" en lugar de "Mesa".
+
+
+=====================================================================================================
+16. PROBLEMAS QUE SE EVITARON
+=====================================================================================================
+
+  Problema                                    Solucion
+  ------------------------------------------  ---------------------------------------------------------
+  Dos meseros eligen la misma mesa a la vez   UPDATE ... WHERE estado = 'LIBRE': solo uno cambia la fila
+  Dos cocineros toman el mismo pedido         UPDATE ... WHERE estado = 'ESPERA' AND cocinero IS NULL
+  Doble clic en un boton                      el segundo UPDATE no encuentra el estado anterior
+  El mesero edita y el cocinero lo toma       SELECT ... FOR UPDATE: uno espera al otro
+  Dos cajeros cobran la misma mesa            FOR UPDATE + fappcodcaj IS NULL: cobra solo uno
+  Se acaba el stock mientras se arma pedido   UPDATE ... WHERE stock >= cantidad + ROLLBACK si falta
+  Dos productos se bloquean entre si          se actualiza el stock ORDENADO por codigo
+  Total falso enviado desde el navegador      el total siempre lo calcula el servidor
+  Una nota con < > rompe la pantalla          se "escapa" el texto antes de mostrarlo
+  Respuestas que llegan desordenadas          urlActual / urlCategoriaActual: se usa la ultima
+  El teclado del celular tapa la caja         la nota y el cobro se escriben en una caja ARRIBA
+  Una mesa se cobra y no se libera            el cobro deja la mesa LIBRE en la misma transaccion
+  Filtros raros en la URL de un reporte       cada filtro se valida; si viene mal se usa el de por defecto
+  Un nombre con apostrofe (D'ANGELO) rompe el boton  los datos viajan en atributos data-*, no dentro de un texto de JavaScript
+  El mesero crea un delivery por su cuenta   el servidor lo rechaza: solo la ruta del administrador lo permite
+  Cobrar 'todo el delivery' de una vez        se exige el codigo del pedido para las mesas especiales
+
+
+=====================================================================================================
+17. SCRIPTS DE APOYO (carpeta extras/)
+=====================================================================================================
+
+  node extras/datosPrueba.js        Agrega 8 categorias y 25 productos de prueba (no duplica)
+  node extras/crearTablaPagos.js    Crea la tabla apagped y la columna fappcodpag (solo agrega)
+  node extras/reiniciarPedidos.js   Guarda respaldo en extras/respaldos/, BORRA todos los pedidos
+                                    y cobros, y crea 20 mesas LIBRES (no toca usuarios ni productos)
+  node extras/crearModuloDelivery.js  Prepara la BD para para llevar y delivery (solo agrega)
+  node extras/pruebaCompleta.js     158 pruebas automaticas de todo el flujo (caja, resumen, reportes,
+                                    para llevar y delivery). NO modifica datos:
+                                    todo corre dentro de una transaccion que al final se deshace
+                                    (ROLLBACK) y al terminar muestra "Datos sin cambios: true".
+
+
+=====================================================================================================
+18. UN DIA COMPLETO DE EJEMPLO
+=====================================================================================================
+
+  12:00  El mesero LUIS abre la mesa 5 (3 personas): 2 PIZZA HAWAIANA (SIN CEBOLLA) + 1 PACEÑA.
+         -> mesa 5 OCUPADA (roja para todos), cocina y bar reciben su tarjeta, stock baja.
+  12:03  El cliente cambia: 3 pizzas. LUIS edita -> cocina ve la tarjeta "MODIFICADO" (3x).
+  12:05  El cocinero DANILO toma las pizzas -> EN_PREPARACION. Si LUIS quisiera editar ahora,
+         solo podria cambiar la bebida.
+  12:06  El bartender LUCAS toma la Paceña -> EN_PREPARACION.
+  12:10  LUCAS marca LISTO -> a LUIS le suena el aviso del bar, contador = 1.
+  12:11  LUIS entrega la Paceña y confirma -> "✓ ENTREGADO". Contador = 0.
+  12:25  DANILO marca LISTO las pizzas -> suena el aviso de cocina. LUIS las entrega.
+  12:40  La mesa pide 2 JUGO DE NARANJA (Bs. 12). Como cocina y bar ya tomaron todo, LUIS hace
+         un pedido ADICIONAL en la misma mesa. El bar lo prepara, LUIS lo entrega.
+  13:10  La cajera abre POR COBRAR: Mesa 5 con los 2 pedidos, todo entregado -> boton Cobrar.
+         Total = 3*55 + 1*20 + 2*12 = Bs. 209. Paga con Bs. 250 -> cambio Bs. 41.
+         -> se abre el ticket PDF y se imprime.
+         -> la mesa 5 se pone verde (LIBRE) para todos los meseros.
+         -> el historial de LUIS muestra la mesa 5 como COBRADO.
+  13:15  La cajera se da cuenta que en realidad pago con QR -> Corregir -> QR, cambio 0.
+  23:00  COBRADOS HOY muestra el total del dia por metodo para cuadrar la caja.

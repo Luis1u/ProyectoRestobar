@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Historial de pedidos</title>
+    <!-- Mismas tarjetas que cocina/bar + lo propio del historial -->
+    <link rel="stylesheet" href="/css/PedidosEspera.css">
+    <link rel="stylesheet" href="/css/MeseroHistorial.css">
+</head>
+<body>
+
+    <!-- Título centrado: el historial es SOLO de hoy -->
+    <header class="encabezado-historial">
+        <h2>HISTORIAL DE PEDIDOS</h2>
+        <h3>Hoy, <%= fechaHoy %></h3>
+    </header>
+
+    <!-- La lista se carga aquí (MeseroHistorialLista.ejs) y se actualiza sola -->
+    <main id="lista-historial" class="lista-historial"></main>
+
+    <script type="module" src="/js/socket/MeseroHistorial.js"></script>
+</body>
+</html>

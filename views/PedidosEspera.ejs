@@ -1,0 +1,47 @@
+<% if (TodosPedidos && TodosPedidos.length > 0) { %>
+  <div class="pedidos">
+    <% TodosPedidos.forEach(pedido => { %>
+      <article class="pedido" id="tarjeta-<%= pedido.codigo %>">
+        <div class="mesa"><%= etiquetaMesa(pedido.mesa) %></div>
+
+        <div class="datos">
+          <div class="dato"><span>Pedido</span><strong>#<%= pedido.codigo ? pedido.codigo.toString().replace(/^.*?(\d+)$/, '$1').replace(/^0+/, '') : '' %></strong></div>
+          <div class="dato"><span>Mesero</span><strong><%= pedido.meseroNombre %> <%= pedido.meseroApellido %></strong></div>
+          <% if (pedido.nroPersonas > 0) { %><div class="dato"><span>Personas</span><strong><%= pedido.nroPersonas %></strong></div><% } %>
+          <div class="dato"><span>Hora</span><strong data-hora="<%= pedido.hora %>"><%= String(pedido.hora).slice(0, 5) %></strong></div>
+        </div>
+
+        <div class="productos">
+          <div class="productos-titulo">PRODUCTOS</div>
+
+          <% if (pedido.productos && pedido.productos.length > 0) { %>
+            <% pedido.productos.forEach(prod => { %>
+              <div class="producto">
+                <div class="producto-nombre">
+                  <span class="cantidad"><%= prod.cadpcandet %>x</span>
+                  <span class="nombre"><%= prod.capdnompro %></span>
+                </div>
+                <% if (prod.cadpnotdet) { %>
+                  <div class="observacion"><span class="observacion-etiqueta">Nota:</span> <%= prod.cadpnotdet %></div>
+                <% } %>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <div class="sin-productos">Sin productos</div>
+          <% } %>
+        </div>
+
+        <button class="btn-tomar" onclick="cambiarEstado('/cocinero/estadoAPreparacion/<%= pedido.codigo %>')">
+          Marcar en preparación
+        </button>
+      </article>
+    <% }) %>
+  </div>
+<% } else { %>
+  <div class="sin-pedidos">
+    <div class="icono-vacio"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></div>
+    <h3>No hay pedidos pendientes</h3>
+    <p>Los nuevos pedidos aparecerán aquí.</p>
+  </div>
+<% } %>
+

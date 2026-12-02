@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cocinero - Lista de Pedidos</title>
+  <link rel="stylesheet" href="/css/PedidosEspera.css">
+  <link rel="stylesheet" href="/css/CocineroPrincipal.css">
+  <link rel="stylesheet" href="/css/Mensaje.css">
+
+  
+</head>
+<body>
+  <audio id="audioCocina" src="/sounds/PedidoListoCocina.mp3" preload="auto"></audio>
+
+  <!-- CONTENEDOR FIJO DE NAVEGACIÓN -->
+  <div class="header-fijo-container">
+    <div class="header-fijo-contenido">
+      <header class="encabezado">
+        <h2>Cocinero: <%= cocinero.nombre %> <%= cocinero.apellidoPaterno %></h2>
+        <h3>Lista de Pedidos</h3>
+      </header>
+
+      <nav class="barra-filtros">
+        <button class="boton-filtro activo" onclick="cargarPedidos('/cocinero/productos/espera', this)">EN ESPERA</button>
+        <button class="boton-filtro" onclick="cargarPedidos('/cocinero/en_preparacion/cocina', this)">EN PREPARACIÓN</button>
+        <button class="boton-filtro" onclick="cargarPedidos('/cocinero/listo/cocina', this)">LISTOS</button>
+        <button class="boton-filtro cierre" onclick="cargarPedidos('/session/cierre', this)">CERRAR SESIÓN</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL SCROLLABLE -->
+  <div class="contenedor-principal">
+    <main id="contenedor-pedidos" class="lista-pedidos">
+      <!-- Se carga la vista dinamica por fetch -->
+    </main>
+  </div>
+
+  <script src="/js/Dialogo.js"></script>
+  <script src="/js/Formato.js"></script>
+  <script src="/js/CocineroPrincipal.js"></script>
+<script type="module" src="/js/socket/CocineroPrincipal.js"></script>
+</body>
+</html>

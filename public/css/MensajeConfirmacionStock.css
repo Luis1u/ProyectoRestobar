@@ -1,0 +1,94 @@
+@import url("/css/Paleta.css"); /* colores del sistema */
+
+      /* Reset básico y tipografía */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: var(--fuente);
+      }
+
+      body {
+        background-color: var(--c-fondo);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      /* Contenedor principal estilo tarjeta/modal */
+      .contenedor-formulario {
+        background-color: var(--c-blanco);
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        max-width: 420px;
+        width: 90%;
+        text-align: center;
+      }
+
+      /* Título de la confirmación */
+      .contenedor-formulario h2 {
+        color: var(--c-oscuro);
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        line-height: 1.4;
+      }
+
+      /* Texto descriptivo de advertencia */
+      .texto-advertencia {
+        color: var(--c-texto-tenue);
+        font-size: 0.95rem;
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+      }
+
+      /* Contenedor de botones */
+      .acciones-formulario {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+      }
+
+      /* Estilo base para los botones */
+      .boton {
+        flex: 1;
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+      }
+
+      /* Botón primario (Sí) */
+      .boton-primario {
+        background-color: var(--c-primario);
+        color: var(--c-blanco);
+      }
+
+      .boton-primario:hover {
+        background-color: var(--c-primario-hover);
+      }
+
+      .boton-primario:active {
+        transform: scale(0.98);
+      }
+
+      /* Botón secundario (No) */
+      .boton-secundario {
+        background-color: var(--c-borde);
+        color: var(--c-texto-medio);
+      }
+
+      .boton-secundario:hover {
+        background-color: var(--c-borde-fuerte);
+        color: var(--c-oscuro);
+      }
+
+      .boton-secundario:active {
+        transform: scale(0.98);
+      }
+    

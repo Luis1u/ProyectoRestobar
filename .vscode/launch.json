@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Depurar Cliente (Express)",
+      "url": "http://localhost:3000/Principal_Administracion.html",
+      "webRoot": "${workspaceFolder}/public"
+    }
+  ]
+}

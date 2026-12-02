@@ -1,0 +1,101 @@
+<!-- Formulario de filtros de un reporte. Se muestra dentro de la ventana #dialogo-reporte.
+     Al enviarlo, generarReporte() abre /reporte/pdf/<tipo>?filtros en otra pestaña. -->
+<form class="form-reporte" onsubmit="generarReporte(event, '<%= tipo %>')">
+  <h3><%= titulo %></h3>
+
+  <% if (tipo === "ventas" || tipo === "pedidos") { %>
+    <!-- Rango de fechas (por defecto: hoy) -->
+    <div class="fila-campos">
+      <label>Desde <input type="date" name="desde" value="<%= hoy %>" max="<%= hoy %>" required></label>
+      <label>Hasta <input type="date" name="hasta" value="<%= hoy %>" max="<%= hoy %>" required></label>
+    </div>
+    <!-- Atajos para no escribir fechas -->
+    <div class="atajos-fecha">
+      <button type="button" onclick="elegirPeriodo(0)">Hoy</button>
+      <button type="button" onclick="elegirPeriodo(6)">Últimos 7 días</button>
+      <button type="button" onclick="elegirPeriodo('mes')">Este mes</button>
+    </div>
+  <% } %>
+
+  <% if (tipo === "ventas") { %>
+    <label>Método de pago
+      <select name="metodo">
+        <option value="TODOS">Todos</option>
+        <option value="EFECTIVO">Efectivo</option>
+        <option value="QR">QR</option>
+        <option value="TARJETA">Tarjeta</option>
+      </select>
+    </label>
+  <% } %>
+
+  <% if (tipo === "pedidos") { %>
+    <label>Mesero
+      <select name="mesero">
+        <option value="TODOS">Todos</option>
+        <% meseros.forEach((m) => { %>
+          <option value="<%= m.pauscodusu %>"><%= m.nombre %></option>
+        <% }) %>
+      </select>
+    </label>
+  <% } %>
+
+  <% if (tipo === "personas" || tipo === "usuarios" || tipo === "productos") { %>
+    <label>Estado
+      <select name="estado">
+        <option value="TODOS">Todos</option>
+        <option value="ACTIVOS">Solo activos</option>
+        <option value="INACTIVOS">Solo inactivos</option>
+      </select>
+    </label>
+  <% } %>
+
+  <% if (tipo === "usuarios") { %>
+    <label>Rol
+      <select name="rol">
+        <option value="TODOS">Todos</option>
+        <option>ADMINISTRADOR</option>
+        <option>MESERO</option>
+        <option>COCINERO</option>
+        <option>BARTENDER</option>
+        <option>CAJERO</option>
+      </select>
+    </label>
+  <% } %>
+
+  <% if (tipo === "productos") { %>
+    <label>Categoría
+      <select name="categoria">
+        <option value="TODAS">Todas</option>
+        <% categorias.forEach((c) => { %>
+          <option value="<%= c.pacpcodcat %>"><%= c.cacpnomcat %></option>
+        <% }) %>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" name="stockBajo" value="SI"> Solo productos con stock bajo</label>
+  <% } %>
+
+  <% if (tipo === "categorias") { %>
+    <label>Tipo
+      <select name="tipo">
+        <option value="TODAS">Todas</option>
+        <option value="COMIDA">Comida</option>
+        <option value="BEBIDA">Bebida</option>
+      </select>
+    </label>
+  <% } %>
+
+  <% if (tipo === "mesas") { %>
+    <label>Estado
+      <select name="estado">
+        <option value="TODAS">Todas</option>
+        <option value="LIBRE">Libres</option>
+        <option value="OCUPADO">Ocupadas</option>
+      </select>
+    </label>
+  <% } %>
+
+  <div class="botones-dialogo">
+    <button type="button" class="btn-cancelar-reporte" onclick="cerrarDialogoReporte()">Cancelar</button>
+    <button type="submit" class="btn-generar-reporte">Generar PDF</button>
+  </div>
+</form>

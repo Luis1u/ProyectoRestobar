@@ -1,0 +1,250 @@
+<%
+  // 12.5 -> "Bs. 12.50"
+  const bs = (monto) => "Bs. " + Number(monto || 0).toFixed(2);
+  const hhmm = (h) => String(h || "").slice(0, 5);
+  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const tipos = { LOCAL: "Mesa", LLEVAR: "Para llevar", DELIVERY: "Delivery" };
+  const nombresMetodo = { EFECTIVO: "Efectivo", QR: "QR", TARJETA: "Tarjeta" };
+  const totalDelDia = caja.total + porCobrar.total;
+  const libres = mesas.length - mesasOcupadas;
+%>
+<!-- id="resumen-admin": el socket recarga este resumen solo si está en pantalla -->
+<div class="resumen-admin" id="resumen-admin">
+
+  <div class="resumen-titulo">
+    <div>
+      <h2>Resumen de hoy</h2>
+      <p><%= fecha %> · se actualiza solo con cada pedido y cobro</p>
+    </div>
+    <span class="en-vivo"><span class="punto-vivo"></span> En vivo · <%= hora %></span>
+  </div>
+
+  <!-- ===== CIFRAS PRINCIPALES ===== -->
+  <div class="kpis">
+    <div class="kpi">
+      <span class="kpi-etiqueta">Cobrado hoy</span>
+      <strong class="kpi-verde"><%= bs(caja.total) %></strong>
+      <small><%= plural(caja.cobros, "cobro", "cobros") %><% if (caja.descuentos > 0) { %> · <%= bs(caja.descuentos) %> en descuentos<% } %></small>
+    </div>
+    <div class="kpi">
+      <span class="kpi-etiqueta">Por cobrar ahora</span>
+      <strong class="kpi-naranja"><%= bs(porCobrar.total) %></strong>
+      <small>
+        <%= plural(porCobrar.mesas, "mesa", "mesas") %> · <%= porCobrar.llevar %> para llevar · <%= porCobrar.delivery %> delivery
+      </small>
+    </div>
+    <div class="kpi">
+      <span class="kpi-etiqueta">Total del día</span>
+      <strong><%= bs(totalDelDia) %></strong>
+      <small>cobrado + por cobrar</small>
+    </div>
+    <div class="kpi">
+      <span class="kpi-etiqueta">Pedidos de hoy</span>
+      <strong><%= pedidos.total %></strong>
+      <small><%= pedidos.mesa %> en mesa · <%= pedidos.llevar %> para llevar · <%= pedidos.delivery %> delivery<% if (pedidos.cancelados > 0) { %> · <%= pedidos.cancelados %> cancelado(s)<% } %></small>
+    </div>
+    <div class="kpi">
+      <span class="kpi-etiqueta">Mesas ocupadas</span>
+      <strong><%= mesasOcupadas %> <span class="kpi-de">de <%= mesas.length %></span></strong>
+      <small><%= plural(libres, "libre", "libres") %><% if (personasEnMesas > 0) { %> · <%= plural(personasEnMesas, "persona", "personas") %> en el salón<% } %></small>
+    </div>
+  </div>
+
+  <div class="paneles">
+
+    <!-- ===== CAJA DE HOY (cuadre) ===== -->
+    <section class="panel">
+      <div class="panel-cabecera">
+        <h3>Caja de hoy</h3>
+        <span class="panel-ayuda">Ticket promedio <%= bs(caja.ticketPromedio) %></span>
+      </div>
+      <div class="filas-cuadre">
+        <div class="fila-cuadre"><span>Consumo cobrado</span><strong><%= bs(caja.consumo) %></strong></div>
+        <div class="fila-cuadre resta">
+          <span>Descuentos <small>(<%= plural(caja.conDescuento, "cobro", "cobros") %>)</small></span>
+          <strong>- <%= bs(caja.descuentos) %></strong>
+        </div>
+        <div class="fila-cuadre total"><span>Total cobrado</span><strong><%= bs(caja.total) %></strong></div>
+      </div>
+      <p class="subtitulo-panel">Cómo se cobró</p>
+      <div class="filas-cuadre">
+        <% caja.metodos.forEach((m) => { %>
+          <div class="fila-cuadre">
+            <span><%= nombresMetodo[m.metodo] %> <small>(<%= plural(m.cobros, "cobro", "cobros") %>)</small></span>
+            <strong><%= bs(m.total) %></strong>
+          </div>
+        <% }) %>
+        <div class="fila-cuadre total"><span>Debe haber en efectivo</span><strong class="texto-exito"><%= bs(caja.metodos[0].total) %></strong></div>
+      </div>
+    </section>
+
+    <!-- ===== CUENTAS POR COBRAR ===== -->
+    <section class="panel">
+      <div class="panel-cabecera">
+        <h3>Cuentas por cobrar</h3>
+        <span class="panel-ayuda"><%= porCobrar.listas %> lista(s) para cobrar · <%= bs(porCobrar.totalListas) %></span>
+      </div>
+      <% if (cuentasAbiertas.length === 0) { %>
+        <p class="vacio">No hay cuentas abiertas. Todo está cobrado.</p>
+      <% } else { %>
+        <!-- Una fila por cuenta: quién, desde cuándo, cuánto y si ya se puede cobrar -->
+        <ul class="lista-cuentas">
+          <% cuentasAbiertas.forEach((c) => { %>
+            <li>
+              <div class="cuenta-info">
+                <strong><%= etiquetaMesa(c.titulo) %></strong>
+                <small class="bloque">
+                  <%= c.mesero || "-" %> · desde <%= hhmm(c.desde) %><% if (c.pedidos > 1) { %> · <%= c.pedidos %> pedidos<% } %><% if (c.tipo === "LOCAL" && c.personas > 0) { %> · <%= c.personas %> pers.<% } %>
+                </small>
+              </div>
+              <div class="cuenta-monto">
+                <strong><%= bs(c.monto) %></strong>
+                <span class="estado <%= c.lista ? 'estado-LISTO' : 'estado-EN_PREPARACION' %>">
+                  <%= c.lista ? "Lista para cobrar" : "En atención" %>
+                </span>
+              </div>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+    <!-- ===== ESTADO DE MESAS ===== -->
+    <section class="panel">
+      <div class="panel-cabecera">
+        <h3>Mesas del salón</h3>
+        <div class="leyenda">
+          <span><i class="cuadro LIBRE"></i> <%= libres %> libres</span>
+          <span><i class="cuadro OCUPADO"></i> <%= mesasOcupadas %> ocupadas</span>
+        </div>
+      </div>
+      <p class="panel-ayuda">Solo mesas del local. Los pedidos para llevar y delivery no ocupan mesa.</p>
+      <div class="grilla-mesas">
+        <% mesas.forEach((mesa) => { const ocupada = mesa.camlestmes === "OCUPADO"; %>
+          <div class="mesa-mini <%= mesa.camlestmes %>"
+               title="Mesa <%= mesa.camlnummes %> (<%= mesa.camlcapmes %> sillas): <%= ocupada ? `ocupada desde ${hhmm(mesa.desde)} · ${mesa.mesero || ''} · ${bs(mesa.monto)}` : 'libre' %>">
+            <span class="mesa-numero"><%= mesa.camlnummes %></span>
+            <% if (ocupada && Number(mesa.monto) > 0) { %>
+              <span class="mesa-detalle"><%= Math.round(mesa.monto) %> Bs</span>
+            <% } else if (ocupada) { %>
+              <span class="mesa-detalle">ocupada</span>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+
+    <!-- ===== COCINA Y BAR AHORA ===== -->
+    <section class="panel">
+      <div class="panel-cabecera">
+        <h3>Cocina y bar ahora</h3>
+        <span class="panel-ayuda">pedidos sin cobrar</span>
+      </div>
+      <table class="tabla-mini">
+        <thead><tr><th></th><th>Cocina</th><th>Bar</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="estado estado-ESPERA">En espera</span><small class="bloque">aún nadie lo tomó</small></td>
+            <td><%= enCurso.COCINA.ESPERA %></td><td><%= enCurso.BAR.ESPERA %></td>
+          </tr>
+          <tr>
+            <td><span class="estado estado-EN_PREPARACION">En preparación</span><small class="bloque">se está preparando</small></td>
+            <td><%= enCurso.COCINA.EN_PREPARACION %></td><td><%= enCurso.BAR.EN_PREPARACION %></td>
+          </tr>
+          <tr>
+            <td><span class="estado estado-LISTO">Listo</span><small class="bloque">esperando que el mesero lo lleve</small></td>
+            <td><%= enCurso.COCINA.LISTO %></td><td><%= enCurso.BAR.LISTO %></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===== VENTAS DE LA SEMANA (barras) ===== -->
+    <section class="panel">
+      <div class="panel-cabecera">
+        <h3>Cobrado en los últimos 7 días</h3>
+        <span class="panel-ayuda">Total <%= bs(totalSemana) %></span>
+      </div>
+      <div class="barras">
+        <% dias.forEach((dia) => { %>
+          <div class="barra-dia <%= dia.esHoy ? 'hoy' : '' %>" title="<%= dia.etiqueta %>: <%= bs(dia.total) %>">
+            <span class="barra-valor"><%= dia.total > 0 ? Math.round(dia.total) : "" %></span>
+            <div class="barra" style="height: <%= Math.max(dia.porcentaje, 2) %>%"></div>
+            <span class="barra-etiqueta"><%= dia.esHoy ? "hoy" : dia.etiqueta %></span>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+
+    <!-- ===== MÁS VENDIDOS HOY ===== -->
+    <section class="panel">
+      <div class="panel-cabecera">
+        <h3>Más vendidos hoy</h3>
+        <span class="panel-ayuda">pedidos no cancelados</span>
+      </div>
+      <% if (masVendidos.length === 0) { %>
+        <p class="vacio">Todavía no hay pedidos hoy.</p>
+      <% } else { %>
+        <ol class="lista-ranking">
+          <% masVendidos.forEach((pro) => { %>
+            <li>
+              <span><%= pro.capdnompro %> <small class="bloque"><%= pro.cacptipcat === "BEBIDA" ? "Bebida" : "Comida" %> · <%= bs(pro.total) %></small></span>
+              <strong><%= pro.cantidad %> u.</strong>
+            </li>
+          <% }) %>
+        </ol>
+      <% } %>
+    </section>
+
+    <!-- ===== MESEROS DE HOY ===== -->
+    <section class="panel">
+      <div class="panel-cabecera">
+        <h3>Meseros de hoy</h3>
+        <span class="panel-ayuda">consumo de sus pedidos</span>
+      </div>
+      <% if (meseros.length === 0) { %>
+        <p class="vacio">Todavía no hay pedidos hoy.</p>
+      <% } else { %>
+        <div class="tabla-contenedor">
+          <table class="tabla-resumen">
+            <thead><tr><th>Mesero</th><th class="centro">Pedidos</th><th class="derecha">Cobrado</th><th class="derecha">Por cobrar</th></tr></thead>
+            <tbody>
+              <% meseros.forEach((m) => { %>
+                <tr>
+                  <td><strong><%= m.mesero %></strong></td>
+                  <td class="centro"><%= m.pedidos %></td>
+                  <td class="derecha"><%= bs(m.cobrado) %></td>
+                  <td class="derecha <%= m.pendiente > 0 ? 'texto-aviso' : 'texto-tenue' %>"><%= bs(m.pendiente) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <p class="nota-panel">"Cobrado" es el consumo antes de descuentos: la suma de todos los meseros es igual al consumo cobrado de la caja.</p>
+      <% } %>
+    </section>
+
+    <!-- ===== STOCK BAJO ===== -->
+    <section class="panel">
+      <div class="panel-cabecera">
+        <h3>Stock bajo</h3>
+        <span class="panel-ayuda"><%= STOCK_BAJO %> unidades o menos</span>
+      </div>
+      <% if (stockBajo.length === 0) { %>
+        <p class="vacio">Todos los productos tienen stock suficiente.</p>
+      <% } else { %>
+        <ul class="lista-ranking">
+          <% stockBajo.forEach((pro) => { %>
+            <li>
+              <span><%= pro.capdnompro %> <small class="bloque"><%= pro.cacpnomcat %></small></span>
+              <span class="estado <%= pro.capdstopro <= 0 ? 'estado-CANCELADO' : 'estado-ESPERA' %>">
+                <%= pro.capdstopro <= 0 ? "Agotado" : `Quedan ${pro.capdstopro}` %>
+              </span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </section>
+
+  </div>
+</div>

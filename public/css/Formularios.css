@@ -1,0 +1,93 @@
+@import url("/css/Paleta.css"); /* colores del sistema */
+.contenedor-formulario {
+    max-width: 420px;
+    margin: 40px auto;
+    padding: 32px;
+    background-color: var(--c-blanco);
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    font-family: var(--fuente);
+}
+
+.contenedor-formulario h2 {
+    margin: 0 0 24px 0;
+    color: var(--c-oscuro);
+    text-align: center;
+    font-size: 22px;
+}
+
+.grupo-campo {
+    margin-bottom: 18px;
+    text-align: left; /* Asegura alineación a la izquierda */
+}
+
+.grupo-campo label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: var(--c-texto-suave);
+    font-size: 13px;
+    text-align: left; /* Etiquetas alineadas a la izquierda */
+}
+
+.grupo-campo input,
+.grupo-campo select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--c-borde);
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-size: 14px;
+    color: var(--c-oscuro);
+    transition: all 0.2s ease;
+}
+
+.grupo-campo input:focus,
+.grupo-campo select:focus {
+    border-color: var(--c-primario);
+    box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.15);
+    outline: none;
+}
+
+.acciones-formulario {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.boton {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.boton-primario {
+    background-color: var(--c-primario);
+    color: var(--c-blanco);
+}
+
+.boton-primario:hover {
+    background-color: var(--c-primario-hover);
+}
+
+.boton-secundario {
+    background-color: var(--c-fondo-suave);
+    color: var(--c-texto-medio);
+}
+
+.boton-secundario:hover {
+    background-color: var(--c-borde);
+}
+
+.cjaError {
+    color: var(--c-peligro);
+    font-size: 13px;
+    margin-top: 4px;
+    display: block;
+    text-align: left;
+}

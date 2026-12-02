@@ -1,0 +1,12 @@
+<!-- Confirmación para cargar el stock diario a todos los productos (panel del administrador) -->
+<div class="caja-contenedor-mensaje">
+  <%- include('parciales/Mensaje', {
+        tipo: 'aviso',
+        titulo: '¿Cargar el stock del día?',
+        texto: 'A todos los productos se les asignará su stock diario predeterminado.',
+        botones: [
+          { texto: 'Cancelar', onclick: "ActualizarContenido('/producto/lista')", estilo: 'secundario' },
+          { texto: 'Sí, cargar stock', onclick: "ActualizarContenido('/producto/siCargarStockDiario')", estilo: 'primario' }
+        ]
+      }) %>
+</div>

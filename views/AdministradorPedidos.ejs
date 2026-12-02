@@ -1,0 +1,67 @@
+<%
+  const bs = (monto) => "Bs. " + Number(monto || 0).toFixed(2);
+  const numero = (codigo) => String(codigo).replace(/^.*?(\d+)$/, "$1").replace(/^0+/, "");
+  const textos = { ESPERA: "En espera", EN_PREPARACION: "En preparación", LISTO: "Listo", ENTREGADO: "Entregado", CANCELADO: "Cancelado" };
+  // Totales de la lista (sin los cancelados completos, que no se cobran)
+  const activos = pedidos.filter((p) => !p.cancelado);
+  const sumar = (lista) => lista.reduce((suma, p) => suma + p.total, 0);
+  const cobrados = activos.filter((p) => p.cobrado);
+  const pendientes = activos.filter((p) => !p.cobrado);
+%>
+<!-- id="pedidos-admin": el socket recarga esta lista solo si está en pantalla -->
+<div class="container" id="pedidos-admin">
+  <h2>Pedidos de hoy (<%= fecha %>)</h2>
+
+  <!-- Barra superior: buscador (mismo diseño que las otras listas) -->
+  <div class="top-bar">
+    <input type="text" id="searchInput" class="search-box" placeholder="Buscar por mesa, mesero, estado..." onkeyup="filtrarTabla()">
+    <a onclick="abrirDialogoReporte('pedidos')" class="btn btn-primary">Reporte PDF</a>
+  </div>
+
+  <!-- Totales del día (consumo de los pedidos, antes de descuentos de caja) -->
+  <div class="resumen-lista">
+    <div><span>Pedidos</span><strong><%= pedidos.length %></strong></div>
+    <div><span>Cobrados</span><strong class="texto-exito"><%= cobrados.length %> · <%= bs(sumar(cobrados)) %></strong></div>
+    <div><span>Por cobrar</span><strong class="texto-aviso"><%= pendientes.length %> · <%= bs(sumar(pendientes)) %></strong></div>
+    <div><span>Cancelados</span><strong><%= pedidos.length - activos.length %></strong></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Pedido #</th>
+        <th>Hora</th>
+        <th>Mesa / tipo</th>
+        <th>Mesero</th>
+        <th>Cocina</th>
+        <th>Bar</th>
+        <th>Caja</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody id="tablaCuerpo">
+      <% if (pedidos.length === 0) { %>
+        <tr><td colspan="8" style="text-align: center;">Todavía no hay pedidos hoy.</td></tr>
+      <% } %>
+      <% pedidos.forEach((p) => { %>
+        <tr>
+          <td><%= numero(p.codigo) %></td>
+          <td><%= String(p.hora).slice(0, 5) %></td>
+          <td>
+            <%= etiquetaMesa(p.mesa) %>
+            <% if (p.repartidor) { %><br><small>Repartidor: <%= p.repartidor %></small><% } %>
+          </td>
+          <td><%= p.mesero %></td>
+          <td><% if (p.cocina) { %><span class="estado estado-<%= p.cocina %>"><%= textos[p.cocina] %></span><% } else { %>-<% } %></td>
+          <td><% if (p.bar) { %><span class="estado estado-<%= p.bar %>"><%= textos[p.bar] %></span><% } else { %>-<% } %></td>
+          <td>
+            <% if (p.cancelado) { %>-
+            <% } else if (p.cobrado) { %><span class="estado estado-COBRADO">Cobrado</span>
+            <% } else { %><span class="estado estado-ESPERA">Por cobrar</span><% } %>
+          </td>
+          <td><%= bs(p.total) %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

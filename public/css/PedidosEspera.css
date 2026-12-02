@@ -1,0 +1,334 @@
+@import url("/css/Paleta.css"); /* colores del sistema */
+/* Etiquetas de estado (EN ESPERA, LISTO, COBRADO...): compartidas con el administrador */
+@import url("/css/Estados.css");
+
+/* =================================================================
+   TARJETAS DE PEDIDO (cocina, bar, caja e historial del mesero)
+   ================================================================= */
+
+.pedidos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.pedido {
+  background: var(--c-blanco);
+  border: 1px solid var(--c-borde);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--sombra);
+  font-family: var(--fuente);
+}
+
+/* Encabezado oscuro con el número de mesa */
+.mesa {
+  padding: 14px 16px;
+  text-align: center;
+  background: var(--c-oscuro);
+  color: var(--c-blanco);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Datos del pedido: filas "etiqueta ........ valor" (como un recibo); nada parece botón */
+.datos {
+  padding: 6px 16px;
+  display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--c-borde);
+  color: var(--c-texto-suave);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.dato {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  padding: 5px 0;
+}
+
+.dato + .dato {
+  border-top: 1px dashed var(--c-borde);
+}
+
+.dato > span:first-child {
+  flex-shrink: 0;
+  color: var(--c-texto-suave);
+}
+
+.dato > strong,
+.dato > .dato-valor {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Valor con varias piezas (estado + nombre): alineadas a la derecha */
+.dato-valor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.dato-valor small {
+  color: var(--c-texto-suave);
+  font-size: 0.76rem;
+}
+
+.datos strong {
+  color: var(--c-oscuro);
+  font-weight: 600;
+}
+
+.productos {
+  padding: 14px 16px 6px;
+}
+
+.productos-titulo {
+  margin-bottom: 10px;
+  color: var(--c-texto-suave);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.producto {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column; /* nombre arriba, nota abajo */
+  background: var(--c-fondo);
+  border: 1px solid var(--c-borde);
+  border-radius: 8px;
+  color: var(--c-oscuro);
+  font-size: 0.88rem;
+}
+
+.producto-nombre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cantidad {
+  flex-shrink: 0;
+  min-width: 28px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--c-oscuro);
+  color: var(--c-blanco);
+  text-align: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.nombre {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Nota del mesero ("SIN CEBOLLA"): fondo suave, sin franjas laterales */
+.observacion {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 7px 9px;
+  background: var(--c-aviso-suave);
+  border: 1px solid var(--c-aviso-borde);
+  border-radius: 6px;
+  color: var(--c-aviso);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+.observacion-etiqueta {
+  font-weight: 700;
+}
+
+.sin-productos {
+  padding: 10px;
+  color: var(--c-texto-tenue);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* ---------- Botones de la tarjeta ---------- */
+
+/* Botón principal (marcar en preparación, cobrar, marcar entregado...) */
+.btn-tomar {
+  width: calc(100% - 32px);
+  margin: 10px 16px 16px;
+  padding: 12px;
+  border: 1px solid var(--c-primario);
+  border-radius: 8px;
+  background: var(--c-primario);
+  color: var(--c-blanco);
+  font-family: var(--fuente);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-tomar:hover {
+  background: var(--c-primario-hover);
+}
+
+/* Dos botones lado a lado (volver / siguiente paso) */
+.acciones-pedido {
+  display: flex;
+  gap: 10px;
+  margin: 10px 16px 16px;
+}
+
+.btn-volver,
+.btn-listo {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  font-family: var(--fuente);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+/* Secundario: volver a espera / volver a preparación / corregir */
+.btn-volver {
+  background: var(--c-blanco);
+  color: var(--c-texto-medio);
+  border: 1px solid var(--c-borde-fuerte);
+}
+
+.btn-volver:hover {
+  background: var(--c-fondo-suave);
+}
+
+/* Principal: marcar listo / ver ticket */
+.btn-listo {
+  background: var(--c-primario);
+  color: var(--c-blanco);
+  border: 1px solid var(--c-primario);
+}
+
+.btn-listo:hover {
+  background: var(--c-primario-hover);
+}
+
+.btn-tomar:active,
+.btn-volver:active,
+.btn-listo:active {
+  transform: scale(0.98);
+}
+
+/* Pedido ya ENTREGADO: reemplaza al botón (no se puede volver atrás).
+   Es un AVISO, no un botón: texto con icono y una línea arriba, sin caja. */
+.etiqueta-entregado {
+  margin: 6px 16px 14px;
+  padding: 12px 0 2px;
+  border-top: 1px solid var(--c-borde);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--c-exito);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.etiqueta-entregado::before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Tarjeta que el mesero acaba de MODIFICAR: borde ámbar unos segundos */
+.pedido-modificado {
+  border-color: var(--c-aviso);
+  box-shadow: 0 0 0 3px var(--c-aviso-borde);
+}
+
+.pedido-modificado .mesa::after {
+  content: " · MODIFICADO";
+  color: var(--c-aviso-borde);
+}
+
+/* ---------- Sin pedidos ---------- */
+.sin-pedidos {
+  padding: 48px 20px;
+  text-align: center;
+  background: var(--c-blanco);
+  border: 1px dashed var(--c-borde-fuerte);
+  border-radius: 12px;
+  font-family: var(--fuente);
+}
+
+.icono-vacio {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--c-fondo-suave);
+  color: var(--c-texto-suave);
+}
+
+.sin-pedidos h3 {
+  margin: 0 0 4px;
+  color: var(--c-oscuro);
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.sin-pedidos p {
+  margin: 0;
+  color: var(--c-texto-suave);
+  font-size: 0.85rem;
+}
+
+/* ---------- Total al pie de la tarjeta (historial y caja) ---------- */
+.total-pedido {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 4px 16px 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--c-borde);
+  color: var(--c-texto-suave);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.total-pedido strong {
+  color: var(--c-oscuro);
+  font-size: 1.05rem;
+}
+
+@media (max-width: 650px) {
+  .pedidos {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+
+/* Tiempo de espera de un pedido ("14:50 · hace 20 min"): ámbar desde 15 min, rojo desde 30 */
+.espera-aviso  { color: var(--c-aviso) !important; }
+.espera-demora { color: var(--c-peligro) !important; }

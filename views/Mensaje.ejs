@@ -1,0 +1,16 @@
+<!-- Mensaje del panel del administrador (guardar / modificar / eliminar).
+     Recibe: tipo ("exito" o "fallo"), texto y url (lista a la que se vuelve). -->
+<%
+  const esExito = locals.tipo === "exito";
+  const botones = locals.url
+    ? [{ texto: "Volver a la lista", onclick: `ActualizarContenido('${url}')`, estilo: "primario" }]
+    : [];
+%>
+<div class="caja-contenedor-mensaje">
+  <%- include('parciales/Mensaje', {
+        tipo: esExito ? 'exito' : 'error',
+        titulo: esExito ? 'Operación realizada' : 'No se pudo completar',
+        texto: locals.texto || '',
+        botones: botones
+      }) %>
+</div>

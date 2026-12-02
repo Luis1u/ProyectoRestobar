@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Para llevar</title>
+    <link rel="stylesheet" href="/css/MeseroNuevoPedido.css">
+</head>
+<body>
+
+    <div class="contenedor-formulario">
+        <h2>Pedido para llevar</h2>
+        <p class="texto-ayuda">Elige el cliente. Si no está en la lista, pide al administrador que lo registre.</p>
+
+        <input type="search" id="buscar-cliente" class="buscador-cliente" placeholder="Buscar por nombre o celular"
+               oninput="filtrarClientes(this.value)" autocomplete="off">
+
+        <!-- La lista se actualiza sola cuando el administrador agrega o cambia clientes -->
+        <div class="lista-clientes" id="lista-clientes">
+            <% clientes.forEach((cliente) => { %>
+                <a href="/mesero/paraLlevar/<%= cliente.pacecodcli %>" class="tarjeta-cliente"
+                   data-texto="<%= (cliente.cacerazsoc + ' ' + cliente.cacetelcli).toLowerCase() %>">
+                    <strong><%= cliente.cacerazsoc %></strong>
+                    <span><%= cliente.cacetelcli %></span>
+                </a>
+            <% }) %>
+        </div>
+
+        <p class="texto-vacio" id="sin-clientes" style="<%= clientes.length > 0 ? 'display: none;' : '' %>">
+            Todavía no hay clientes registrados.
+        </p>
+
+        <a href="/mesero/nuevoPedido" class="boton boton-secundario">Volver a mesas</a>
+    </div>
+
+    <script type="module" src="/js/socket/MeseroParaLlevar.js"></script>
+    <script>
+        // Filtra la lista mientras se escribe (por nombre o celular)
+        function filtrarClientes(texto) {
+            const buscado = texto.trim().toLowerCase();
+            let visibles = 0;
+            document.querySelectorAll("#lista-clientes .tarjeta-cliente").forEach((tarjeta) => {
+                const coincide = tarjeta.dataset.texto.includes(buscado);
+                tarjeta.style.display = coincide ? "" : "none";
+                if (coincide) visibles++;
+            });
+            document.getElementById("sin-clientes").style.display = visibles === 0 ? "" : "none";
+        }
+    </script>
+</body>
+</html>

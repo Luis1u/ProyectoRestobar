@@ -1,0 +1,99 @@
+<%
+  // "apagped-00000000012" -> "12"
+  const numero = (codigo) => String(codigo).replace(/^.*?(\d+)$/, "$1").replace(/^0+/, "");
+  const bs = (monto) => "Bs. " + Number(monto || 0).toFixed(2);
+  const nombresMetodo = { EFECTIVO: "Efectivo", QR: "QR", TARJETA: "Tarjeta" };
+%>
+<% if (cobros.length === 0) { %>
+  <div class="sin-pedidos">
+    <div class="icono-vacio"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></div>
+    <h3>Todavía no hay cobros hoy</h3>
+    <p>Los cobros del día aparecerán aquí.</p>
+  </div>
+<% } else { %>
+  <!-- CUADRE DE CAJA: consumido - descuentos = cobrado = efectivo + QR + tarjeta -->
+  <div class="cuadre-caja">
+    <div class="cuadre-titulo">
+      <h3>Cuadre de caja de hoy</h3>
+      <span><%= caja.cobros %> cobro(s)</span>
+    </div>
+
+    <div class="cuadre-columnas">
+      <div class="cuadre-bloque">
+        <div class="cuadre-fila"><span>Consumido</span><strong><%= bs(caja.subtotal) %></strong></div>
+        <div class="cuadre-fila cuadre-resta">
+          <span>Descuentos <small>(<%= caja.conDescuento %> cobro<%= caja.conDescuento === 1 ? "" : "s" %>)</small></span>
+          <strong>- <%= bs(caja.descuentos) %></strong>
+        </div>
+        <div class="cuadre-fila cuadre-total"><span>Total cobrado</span><strong><%= bs(caja.total) %></strong></div>
+      </div>
+
+      <div class="cuadre-bloque">
+        <% Object.keys(caja.metodos).forEach((metodo) => { const m = caja.metodos[metodo]; %>
+          <div class="cuadre-fila">
+            <span><%= nombresMetodo[metodo] || metodo %> <small>(<%= m.cobros %>)</small></span>
+            <strong><%= bs(m.total) %></strong>
+          </div>
+        <% }) %>
+        <div class="cuadre-fila cuadre-total"><span>Suma por métodos</span><strong><%= bs(caja.total) %></strong></div>
+      </div>
+
+      <div class="cuadre-bloque cuadre-efectivo">
+        <div class="cuadre-fila"><span>Efectivo recibido</span><strong><%= bs(caja.recibidoEfectivo) %></strong></div>
+        <div class="cuadre-fila cuadre-resta"><span>Cambio entregado</span><strong>- <%= bs(caja.cambioEntregado) %></strong></div>
+        <div class="cuadre-fila cuadre-total"><span>Debe haber en caja</span><strong><%= bs(caja.metodos.EFECTIVO.total) %></strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pedidos">
+    <% cobros.forEach((c) => { const desc = Number(c.capgdescue); %>
+      <article class="pedido">
+        <div class="mesa mesa-con-tipo">
+          <span><%= etiquetaMesa(c.camlnummes) %></span>
+          <span class="etiqueta-tipo"><%= nombresMetodo[c.capgmetpag] || c.capgmetpag %></span>
+        </div>
+
+        <div class="datos">
+          <div class="dato"><span>Cobro</span><strong>#<%= numero(c.papgcodpag) %> · <%= String(c.capghorpag).slice(0, 5) %></strong></div>
+          <div class="dato"><span>Mesero</span><strong><%= c.mesero || "-" %></strong></div>
+          <div class="dato"><span>Cajero</span><strong><%= c.cajero || "-" %></strong></div>
+          <div class="dato"><span>Pedidos cobrados</span><strong><%= c.pedidos %></strong></div>
+          <% if (c.capgmetpag === "EFECTIVO") { %>
+            <div class="dato"><span>Recibido</span><strong><%= bs(c.capgmonrec) %></strong></div>
+            <div class="dato"><span>Cambio</span><strong><%= bs(c.capgcambio) %></strong></div>
+          <% } %>
+        </div>
+
+        <div class="totales-cobro">
+          <% if (desc > 0) { %>
+            <div class="cuadre-fila"><span>Consumo</span><strong><%= bs(c.capgsubtot) %></strong></div>
+            <div class="cuadre-fila cuadre-resta">
+              <span>Descuento<% if (c.capgmotdes) { %> <small>(<%= c.capgmotdes %>)</small><% } %></span>
+              <strong>- <%= bs(desc) %></strong>
+            </div>
+          <% } %>
+          <div class="total-pedido">
+            <span>TOTAL COBRADO</span>
+            <strong><%= bs(c.capgmontot) %></strong>
+          </div>
+        </div>
+
+        <div class="acciones-pedido">
+          <!-- Reimprimir el ticket -->
+          <a class="btn-listo" href="/cajero/ticket/<%= c.papgcodpag %>" target="_blank">Ver ticket</a>
+          <!-- Corregir método, monto recibido o descuento (HU14) -->
+          <button class="btn-volver"
+                  onclick="abrirCorreccion(this)"
+                  data-pago="<%= c.papgcodpag %>" data-titulo="<%= etiquetaMesa(c.camlnummes) %>"
+                  data-subtotal="<%= Number(c.capgsubtot).toFixed(2) %>"
+                  data-descuento="<%= desc.toFixed(2) %>" data-motivo="<%= c.capgmotdes || '' %>"
+                  data-metodo="<%= c.capgmetpag %>"
+                  data-recibido="<%= Number(c.capgmonrec).toFixed(2) %>">
+            Corregir
+          </button>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } %>

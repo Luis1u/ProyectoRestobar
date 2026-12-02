@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Cancelaciones | Sistema de Órdenes</title>
+    <link rel="stylesheet" href="/css/Paleta.css">
+  <link rel="stylesheet" href="/css/Mensaje.css">
+  <style>
+        :root {
+            --bg-main: var(--c-fondo-suave);
+            --card-bg: var(--c-blanco);
+            --text-primary: var(--c-oscuro);
+            --text-secondary: var(--c-texto-suave);
+            --border-color: var(--c-borde);
+            --primary-accent: var(--c-oscuro);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--fuente);
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            max-width: 1200px;
+            margin: 0 auto 35px auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+
+        /* LAYOUT PRINCIPAL GRID */
+        .grid-pedidos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* TARJETA DE PEDIDO PROFESIONAL */
+        .card-pedido {
+            background-color: var(--card-bg);
+            border-radius: 14px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05), 0 1px 2px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+
+        /* ENCABEZADO DE TARJETA */
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mesa-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-mesa {
+            color: var(--primary-accent);
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .badge-id {
+            background-color: var(--c-fondo);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        /* ESTADOS DE SECCIÓN */
+        .estados-container {
+            display: flex;
+            gap: 12px;
+            background-color: var(--c-fondo);
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .estado-item {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            gap: 2px;
+            flex: 1;
+        }
+
+        .estado-valor {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: none;
+        }
+
+        .txt-activo { color: var(--c-exito); }
+        .txt-inactivo { color: var(--c-peligro); }
+
+        /* ACCIONES Y BOTONES */
+        .acciones-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* Cancelar es una acción destructiva: todos los botones en rojo, con borde (no relleno) */
+        .btn-accion {
+            width: 100%;
+            padding: 11px 16px;
+            border: 1px solid var(--c-peligro-borde);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+            background-color: var(--c-blanco);
+            color: var(--c-peligro);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-accion:hover { background-color: var(--c-peligro-suave); }
+
+        /* "Cancelar ambos" es el más fuerte: relleno rojo */
+        .btn-ambos { background-color: var(--c-peligro); border-color: var(--c-peligro); color: var(--c-blanco); }
+        .btn-ambos:hover { background-color: var(--c-peligro); }
+
+        /* Parte que ya está en preparación: no se puede cancelar */
+        .btn-disabled,
+        .btn-disabled:hover {
+            background-color: var(--c-fondo-suave) !important;
+            border-color: var(--c-borde) !important;
+            color: var(--c-texto-tenue) !important;
+            cursor: not-allowed !important;
+        }
+
+        .btn-accion:active {
+            transform: scale(0.98);
+        }
+
+        .sin-secciones {
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            padding: 8px;
+            background-color: var(--c-fondo);
+            border-radius: 6px;
+        }
+
+        .no-pedidos {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            background-color: var(--card-bg);
+            border: 2px dashed var(--border-color);
+            border-radius: 14px;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 480px) {
+            body { padding: 20px 12px; }
+            .grid-pedidos { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>Panel de Cancelaciones</h1>
+    </div>
+
+    <div class="grid-pedidos">
+        <% if (pedidos && pedidos.length > 0) { %>
+            <% pedidos.forEach(ped => { %>
+                <div class="card-pedido">
+                    <!-- ENCABEZADO -->
+                    <div class="card-header">
+                        <div class="mesa-info">
+                            <span class="badge-mesa"><%= etiquetaMesa(ped.camlnummes) %></span>
+                        </div>
+                        <span class="badge-id">Pedido #<span class="clean-id"><%= ped.pappcodped %></span></span>
+                    </div>
+
+                    <!-- ESTADOS DE COCINA Y BARRA -->
+                    <div class="estados-container">
+                        <div class="estado-item">
+                            Cocina
+                            <span class="estado-valor <%= ped.cappactcoc ? 'txt-activo' : 'txt-inactivo' %>">
+                                <%= ped.cappactcoc ? 'Activo' : 'Inactivo' %>
+                            </span>
+                        </div>
+                        <div class="estado-item" style="border-left: 1px solid var(--border-color); padding-left: 12px;">
+                            Bar
+                            <span class="estado-valor <%= ped.cappactbar ? 'txt-activo' : 'txt-inactivo' %>">
+                                <%= ped.cappactbar ? 'Activo' : 'Inactivo' %>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- BOTONES DINÁMICOS -->
+                    <div class="acciones-card">
+                        <% if (ped.cappactcoc && ped.cappactbar) { %>
+                            <!-- AMBOS ACTIVOS -->
+                            
+                            <!-- Botón Comida -->
+                            <% if (ped.cappestcoc === 'EN_PREPARACION') { %>
+                                <button type="button" class="btn-accion btn-disabled" disabled>
+                                    Comida en Preparación
+                                </button>
+                            <% } else { %>
+                                <button type="button" class="btn-accion btn-comida" onclick="cancelarSeccion('<%= ped.pappcodped %>', 'comida', '<%= ped.camlnummes %>', '<%= ped.pamlcodmes %>', 2)">
+                                    Cancelar Comida
+                                </button>
+                            <% } %>
+
+                            <!-- Botón Bebida -->
+                            <% if (ped.cappestbar === 'EN_PREPARACION') { %>
+                                <button type="button" class="btn-accion btn-disabled" disabled>
+                                    Bebida en Preparación
+                                </button>
+                            <% } else { %>
+                                <button type="button" class="btn-accion btn-bebida" onclick="cancelarSeccion('<%= ped.pappcodped %>', 'bebida', '<%= ped.camlnummes %>', '<%= ped.pamlcodmes %>', 2)">
+                                    Cancelar Bebida
+                                </button>
+                            <% } %>
+
+                            <!-- Botón Ambos -->
+                            <% if (ped.cappestcoc === 'EN_PREPARACION' || ped.cappestbar === 'EN_PREPARACION') { %>
+                                <button type="button" class="btn-accion btn-disabled" disabled>
+                                    Alguna sección ya está en preparación
+                                </button>
+                            <% } else { %>
+                                <button type="button" class="btn-accion btn-ambos" onclick="cancelarSeccion('<%= ped.pappcodped %>', 'ambos', '<%= ped.camlnummes %>', '<%= ped.pamlcodmes %>', 2)">
+                                    Cancelar Ambos
+                                </button>
+                            <% } %>
+
+                        <% } else if (ped.cappactcoc && !ped.cappactbar) { %>
+                            <!-- SOLO COCINA ACTIVO -->
+                            <% if (ped.cappestcoc === 'EN_PREPARACION') { %>
+                                <button type="button" class="btn-accion btn-disabled" disabled>
+                                    Comida en Preparación
+                                </button>
+                            <% } else { %>
+                                <button type="button" class="btn-accion btn-comida" onclick="cancelarSeccion('<%= ped.pappcodped %>', 'comida', '<%= ped.camlnummes %>', '<%= ped.pamlcodmes %>', 1)">
+                                    Cancelar Comida
+                                </button>
+                            <% } %>
+
+                        <% } else if (!ped.cappactcoc && ped.cappactbar) { %>
+                            <!-- SOLO BARRA ACTIVO -->
+                            <% if (ped.cappestbar === 'EN_PREPARACION') { %>
+                                <button type="button" class="btn-accion btn-disabled" disabled>
+                                    Bebida en Preparación
+                                </button>
+                            <% } else { %>
+                                <button type="button" class="btn-accion btn-bebida" onclick="cancelarSeccion('<%= ped.pappcodped %>', 'bebida', '<%= ped.camlnummes %>', '<%= ped.pamlcodmes %>', 1)">
+                                    Cancelar Bebida
+                                </button>
+                            <% } %>
+
+                        <% } else { %>
+                            <div class="sin-secciones">Sin secciones activas</div>
+                        <% } %>
+                    </div>
+                </div>
+            <% }); %>
+        <% } else { %>
+            <div class="no-pedidos">
+                No hay pedidos activos disponibles para cancelar.
+            </div>
+        <% } %>
+    </div>
+
+    <script src="/js/Dialogo.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            document.querySelectorAll(".clean-id").forEach(el => {
+                let originalText = el.textContent.trim();
+                let numeroLimpio = originalText.replace(/^[a-zA-Z\-_]+/, '').replace(/^0+/, '');
+                el.textContent = numeroLimpio || originalText;
+            });
+        });
+
+        // Pide confirmación (con el diálogo del sistema) y luego cancela
+        async function cancelarSeccion(idPedido, tipo, nroMesa, mesa, indicador) {
+            const queParte = { comida: "la comida", bebida: "la bebida", ambos: "la comida y la bebida" }[tipo];
+            const seguro = await confirmar(
+                `Se cancelará ${queParte} del pedido de la mesa ${nroMesa} y se devolverá el stock.`,
+                { titulo: "Cancelar pedido", textoSi: "Sí, cancelar", textoNo: "Volver", tipo: "error", peligro: true }
+            );
+            if (seguro) {
+                window.location.href = `/mesero/pedidos/cancelar/${idPedido}/${mesa}/${tipo}/${indicador}`;
+            }
+        }
+    </script>
+    <script type="module">
+        // Tiempo real: si algún pedido cambia (cocina/bar lo toma, o se crea, edita
+        // o cancela desde otro celular), se recarga la lista para que los botones
+        // se habiliten o deshabiliten solos.
+        import { io } from "/socket.io/socket.io.esm.min.js";
+        const socket = io();
+        [
+            "estadoPedidoCambiado",
+            "nuevoPedidoCocina", "nuevoPedidoBar",
+            "pedidoActualizadoCocina", "pedidoActualizadoBar",
+            "pedidoCanceladoCocina", "pedidoCanceladoBar"
+        ].forEach((evento) => socket.on(evento, () => window.location.reload()));
+    </script>
+</body>
+</html>

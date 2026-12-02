@@ -1,0 +1,117 @@
+@import url("/css/Paleta.css"); /* colores del sistema */
+
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--fuente);
+        }
+
+        /* Centrar todo vertical y horizontalmente */
+        body {
+            background-color: var(--c-fondo);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Tarjeta contenedora */
+        .contenedor-formulario {
+            background-color: var(--c-blanco);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+        }
+
+        .contenedor-formulario h2 {
+            margin-bottom: 24px;
+            color: var(--c-oscuro);
+            font-size: 1.5rem;
+        }
+
+        /* Layout de los botones */
+        .acciones-formulario {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Estilos generales de los botones */
+        .boton {
+            display: block;
+            padding: 12px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        /* Botón primario (azul) */
+        .boton-primario {
+            background-color: var(--c-primario);
+            color: var(--c-blanco);
+        }
+
+        .boton-primario:hover {
+            background-color: var(--c-primario-hover);
+        }
+
+        /* Botón secundario (gris/borde) */
+        .boton-secundario {
+            background-color: var(--c-fondo-suave);
+            color: var(--c-texto-medio);
+            border: 1px solid var(--c-borde-fuerte);
+        }
+        /* Cerrar sesión: rojo con borde, sin relleno (no es la acción principal) */
+        .boton-cierre {
+            background-color: var(--c-blanco);
+            color: var(--c-peligro);
+            border: 1px solid var(--c-peligro-borde);
+        }
+
+        .boton-cierre:hover {
+            background-color: var(--c-peligro-suave);
+        }
+
+        /* Rol debajo del nombre */
+        .rol-usuario {
+            margin: -14px 0 20px;
+            color: var(--c-texto-suave);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        .boton-secundario:hover {
+            background-color: var(--c-borde);
+            color: var(--c-oscuro);
+        }
+
+    .boton-con-badge {
+    position: relative; 
+}
+
+/* Posiciona la burbuja roja flotando a un costado y arriba del botón */
+.badge-listos {
+    position: absolute;
+    top: -8px;   
+    right: -8px; 
+    background-color: var(--c-peligro); /* Rojo alerta */
+    color: var(--c-blanco);
+    font-size: 0.75rem;
+    font-weight: bold;
+    padding: 2px 6px;
+    border-radius: 50px; /* Forma de círculo / píldora */
+    min-width: 20px;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    z-index: 10;
+}

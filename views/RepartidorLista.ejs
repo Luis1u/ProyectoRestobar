@@ -1,0 +1,50 @@
+<div class="container">
+  <h2>Listado de repartidores</h2>
+
+  <div class="top-bar">
+    <input type="text" id="searchInput" class="search-box" placeholder="Buscar por nombre, vehículo, celular ..." onkeyup="filtrarTabla()">
+    <a onclick="ActualizarContenido('/repartidor/nuevo')" class="btn btn-primary">+ Nuevo</a>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nro</th>
+        <th>Nombre</th>
+        <th>Carnet</th>
+        <th>Celular (WhatsApp)</th>
+        <th>Vehículo</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="tablaCuerpo">
+      <% if (repartidores && repartidores.length > 0) { %>
+        <% repartidores.forEach((rep, index) => { %>
+          <tr>
+            <td><%= index + 1 %></td>
+            <td><%= rep.nombre %></td>
+            <td><%= rep.capsnumcid %></td>
+            <td><%= rep.capsnumcel %></td>
+            <td><%= rep.carptipveh %></td>
+            <td><%= rep.carpestrep ? "ACTIVO" : "INACTIVO" %></td>
+            <td>
+              <div class="actions">
+                <button type="button" class="btn btn-warning" onclick="ActualizarContenido('/repartidor/prepMod/<%= rep.parpcodrep %>')">Modificar</button>
+                <% if (rep.carpestrep) { %>
+                  <button type="button" class="btn btn-danger" onclick="ActualizarContenido('/repartidor/eliminar/<%= rep.parpcodrep %>')">Eliminar</button>
+                <% } else { %>
+                  <button type="button" class="btn btn-darAlta" onclick="ActualizarContenido('/repartidor/darAlta/<%= rep.parpcodrep %>')">Dar Alta</button>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      <% } else { %>
+        <tr>
+          <td colspan="7" style="text-align: center;">No se encontraron registros.</td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>

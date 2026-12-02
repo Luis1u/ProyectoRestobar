@@ -1,0 +1,54 @@
+/* Fuente Inter (si no hay internet se usa la fuente del sistema) */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+/* =================================================================
+   PALETA DE COLORES DEL SISTEMA (una sola para todas las pantallas)
+
+   Reglas (como Square o Toast):
+   - Un solo color PRINCIPAL (azul) para todas las acciones.
+   - Grises neutros para textos, bordes y fondos.
+   - Verde / ámbar / rojo SOLO para estados (libre, en espera, cancelado...),
+     siempre con fondo suave + texto del mismo tono. Nada de franjas laterales.
+
+   Todos los CSS la importan en su primera línea:
+       @import url("/css/Paleta.css");
+   y usan los colores así:  color: var(--c-texto-suave);
+   ================================================================= */
+:root {
+  /* --- Neutros --- */
+  --c-blanco: #ffffff;
+  --c-fondo: #f8f9fb;          /* fondo de las páginas */
+  --c-fondo-suave: #f2f4f7;    /* fondo de botones secundarios, filas alternas */
+  --c-borde: #e4e7ec;          /* borde de tarjetas y tablas */
+  --c-borde-fuerte: #d0d5dd;   /* borde de campos y botones secundarios */
+  --c-texto-tenue: #98a2b3;    /* textos de ayuda, placeholders */
+  --c-texto-suave: #667085;    /* etiquetas, datos secundarios */
+  --c-texto-medio: #475467;    /* texto de botones secundarios */
+  --c-oscuro: #101828;         /* texto principal y encabezados oscuros */
+
+  /* --- Color principal (acciones) --- */
+  --c-primario: #2563eb;
+  --c-primario-hover: #1d4ed8;
+  --c-primario-suave: #eff4ff;
+  --c-primario-borde: #c7d7fe;
+
+  /* --- Estados --- */
+  --c-exito: #067647;          /* libre, listo, cobrado */
+  --c-exito-suave: #ecfdf3;
+  --c-exito-borde: #abefc6;
+
+  --c-aviso: #b54708;          /* en espera, notas, stock bajo */
+  --c-aviso-suave: #fffaeb;
+  --c-aviso-borde: #fedf89;
+
+  --c-peligro: #b42318;        /* ocupado, cancelado, errores, eliminar */
+  --c-peligro-suave: #fef3f2;
+  --c-peligro-borde: #fecdca;
+
+  /* --- Forma --- */
+  --radio: 10px;
+  --radio-chico: 6px;
+  --sombra: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --sombra-flotante: 0 12px 24px -4px rgba(16, 24, 40, 0.12), 0 4px 8px -2px rgba(16, 24, 40, 0.06);
+  --fuente: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}

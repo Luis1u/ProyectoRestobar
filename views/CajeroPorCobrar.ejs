@@ -1,0 +1,101 @@
+<%
+  // "apedpro-00000000012" -> "12"
+  const numero = (codigo) => String(codigo).replace(/^.*?(\d+)$/, "$1").replace(/^0+/, "");
+  const textos = { ESPERA: "En espera", EN_PREPARACION: "En preparación", LISTO: "Listo", ENTREGADO: "Entregado", CANCELADO: "Cancelado" };
+  const tipos = { LOCAL: "Mesa", LLEVAR: "Para llevar", DELIVERY: "Delivery" };
+  const bs = (monto) => "Bs. " + Number(monto || 0).toFixed(2);
+  const hora = (h) => String(h || "").slice(0, 5);
+%>
+<% if (mesas.length === 0) { %>
+  <div class="sin-pedidos">
+    <div class="icono-vacio"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></div>
+    <h3>No hay cuentas por cobrar</h3>
+    <p>Las mesas y pedidos para llevar o delivery aparecerán aquí.</p>
+  </div>
+<% } else { %>
+  <!-- Resumen de la pestaña -->
+  <div class="resumen-caja">
+    <div class="resumen-cifra">
+      <span>Por cobrar</span>
+      <strong><%= bs(resumen.total) %></strong>
+      <small><%= resumen.cuentas %> cuenta(s) abierta(s)</small>
+    </div>
+    <div class="resumen-cifra">
+      <span>Listas para cobrar</span>
+      <strong class="cifra-exito"><%= bs(resumen.totalListas) %></strong>
+      <small><%= resumen.listas %> de <%= resumen.cuentas %> · todo entregado</small>
+    </div>
+    <div class="resumen-cifra">
+      <span>En proceso</span>
+      <strong class="cifra-aviso"><%= bs(resumen.total - resumen.totalListas) %></strong>
+      <small><%= resumen.cuentas - resumen.listas %> con productos sin entregar</small>
+    </div>
+  </div>
+
+  <div class="pedidos">
+    <% mesas.forEach((mesa) => { %>
+      <article class="pedido <%= mesa.listaParaCobrar ? 'pedido-listo-cobrar' : '' %>">
+        <div class="mesa mesa-con-tipo">
+          <span><%= etiquetaMesa(mesa.numero) %></span>
+          <% if (mesa.pedidos.length > 1) { %><span class="etiqueta-tipo"><%= mesa.pedidos.length %> pedidos</span><% } %>
+        </div>
+
+        <div class="datos">
+          <div class="dato"><span><%= mesa.meseros.length > 1 ? "Meseros" : "Mesero" %></span><strong><%= mesa.meseros.join(", ") || "-" %></strong></div>
+          <% if (mesa.tipo === "LOCAL" && mesa.personas > 0) { %>
+            <div class="dato"><span>Personas</span><strong><%= mesa.personas %></strong></div>
+          <% } %>
+          <% if (mesa.tipo !== "LOCAL") { %>
+            <% if (mesa.telefono) { %><div class="dato"><span>Celular</span><strong><%= mesa.telefono %></strong></div><% } %>
+            <% if (mesa.nit) { %><div class="dato"><span>NIT / CI</span><strong><%= mesa.nit %></strong></div><% } %>
+          <% } %>
+          <% if (mesa.tipo === "DELIVERY") { %>
+            <div class="dato"><span>Repartidor</span><strong><%= mesa.repartidor || "-" %></strong></div>
+            <% if (mesa.direccion) { %><div class="dato"><span>Dirección</span><strong><%= mesa.direccion %></strong></div><% } %>
+          <% } %>
+          <div class="dato"><span>Abierta desde</span><strong><%= hora(mesa.desde) %></strong></div>
+
+          <!-- Cada pedido de la cuenta con el estado de cocina y bar -->
+          <% mesa.pedidos.forEach((ped) => { %>
+            <div class="dato">
+              <span>Pedido #<%= numero(ped.codigo) %> <small class="hora-pedido"><%= hora(ped.hora) %></small></span>
+              <span class="dato-valor">
+                <% if (ped.cocina) { %><span class="estado estado-<%= ped.cocina %>">Cocina: <%= textos[ped.cocina] %></span><% } %>
+                <% if (ped.bar) { %><span class="estado estado-<%= ped.bar %>">Bar: <%= textos[ped.bar] %></span><% } %>
+              </span>
+            </div>
+          <% }) %>
+        </div>
+
+        <div class="productos">
+          <div class="productos-titulo">CONSUMO</div>
+          <% mesa.productos.forEach((pro) => { %>
+            <div class="producto">
+              <div class="producto-nombre">
+                <span class="cantidad"><%= pro.cantidad %>x</span>
+                <span class="nombre"><%= pro.nombre %> <small class="precio-unitario"><%= bs(pro.precio) %> c/u</small></span>
+                <span class="subtotal"><%= bs(pro.subtotal) %></span>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+
+        <div class="total-pedido">
+          <span>TOTAL <small>(<%= mesa.unidades %> producto<%= mesa.unidades === 1 ? "" : "s" %>)</small></span>
+          <strong><%= bs(mesa.total) %></strong>
+        </div>
+
+        <!-- Solo se cobra cuando TODO fue entregado -->
+        <% if (mesa.listaParaCobrar) { %>
+          <button class="btn-tomar" onclick="abrirCobro(this)"
+                  data-mesa="<%= mesa.codMesa %>" data-pedido="<%= mesa.codPedido %>"
+                  data-titulo="<%= etiquetaMesa(mesa.numero) %>" data-total="<%= mesa.total.toFixed(2) %>">
+            Cobrar <%= bs(mesa.total) %>
+          </button>
+        <% } else { %>
+          <div class="etiqueta-entregado etiqueta-falta">Faltan entregar productos</div>
+        <% } %>
+      </article>
+    <% }) %>
+  </div>
+<% } %>

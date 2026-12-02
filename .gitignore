@@ -1,0 +1,5 @@
+# Respaldos de datos generados por extras/reiniciarPedidos.js
+extras/respaldos/
+
+# Claves del WhatsApp automatico (nunca se suben a git)
+.env

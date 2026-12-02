@@ -1,0 +1,37 @@
+<!--
+  MENSAJE ÚNICO DEL SISTEMA (mismo diseño en todas las pantallas)
+  Se incluye con include('parciales/Mensaje', { tipo, titulo, texto, botones })
+    tipo:    exito | error | aviso | info
+    botones: [{ texto: 'Volver al inicio', href: '/mesero/principal', estilo: 'primario' },
+              { texto: 'No', onclick: "ActualizarContenido('/producto/lista')", estilo: 'secundario' }]
+  Los iconos son de línea (SVG), nada de emojis. Mismo dibujo que public/js/Dialogo.js
+-->
+<%
+  const iconos = {
+    exito: '<polyline points="20 6 9 17 4 12"/>',
+    error: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    aviso: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12.5"/><line x1="12" y1="16" x2="12.01" y2="16"/>',
+    info:  '<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/>'
+  };
+  const tipoMensaje = iconos[tipo] ? tipo : 'info';
+%>
+<div class="mensaje mensaje-<%= tipoMensaje %>" role="alert">
+  <div class="mensaje-icono">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><%- iconos[tipoMensaje] %></svg>
+  </div>
+  <h2 class="mensaje-titulo"><%= titulo %></h2>
+  <% if (typeof texto !== 'undefined' && texto) { %>
+    <p class="mensaje-texto"><%= texto %></p>
+  <% } %>
+  <% if (typeof botones !== 'undefined' && botones.length > 0) { %>
+    <div class="mensaje-acciones">
+      <% botones.forEach((b) => { %>
+        <% if (b.href) { %>
+          <a class="mensaje-boton mensaje-boton-<%= b.estilo || 'primario' %>" href="<%= b.href %>"><%= b.texto %></a>
+        <% } else { %>
+          <button type="button" class="mensaje-boton mensaje-boton-<%= b.estilo || 'primario' %>" onclick="<%= b.onclick %>"><%= b.texto %></button>
+        <% } %>
+      <% }) %>
+    </div>
+  <% } %>
+</div>

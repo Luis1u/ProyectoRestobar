@@ -1,0 +1,503 @@
+@import url("/css/Paleta.css"); /* colores del sistema */
+/* ==========================================
+   CAJERO
+   Encabezado y pestañas: CocineroPrincipal.css
+   Tarjetas, estados y total: PedidosEspera.css
+   Aquí solo va lo propio de la caja.
+   ========================================== */
+
+/* (los estados dentro de la tarjeta van en .dato-valor, ver PedidosEspera.css) */
+
+/* ---------- Tarjeta ---------- */
+
+/* Encabezado: mesa a la izquierda y tipo (Mesa / Para llevar / Delivery o el método) a la derecha */
+.mesa-con-tipo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+
+.etiqueta-tipo {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--c-blanco);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Cuenta que ya se puede cobrar: borde del color principal */
+.pedido-listo-cobrar {
+  border-color: var(--c-primario-borde);
+}
+
+.hora-pedido {
+  margin-left: 4px;
+  color: var(--c-texto-tenue);
+  font-size: 0.74rem;
+}
+
+/* Subtotal de cada producto, a la derecha */
+.producto .subtotal {
+  margin-left: auto;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.precio-unitario {
+  display: block;
+  margin-top: 1px;
+  color: var(--c-texto-suave);
+  font-size: 0.74rem;
+  font-weight: 500;
+}
+
+.total-pedido small {
+  color: var(--c-texto-tenue);
+  font-weight: 500;
+}
+
+/* Mesa que todavía no se puede cobrar: aviso ámbar con reloj (no es botón) */
+.etiqueta-falta {
+  color: var(--c-aviso);
+}
+
+.etiqueta-falta::before {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+          mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+}
+
+/* Botones de "Cobrados hoy" (el <a> se ve como botón) */
+.acciones-pedido a {
+  text-align: center;
+  text-decoration: none;
+}
+
+/* Consumo / descuento dentro de la tarjeta de un cobro */
+.totales-cobro {
+  padding: 8px 0 0;
+}
+
+.totales-cobro > .cuadre-fila {
+  margin: 0 16px;
+}
+
+/* ---------- POR COBRAR: resumen arriba de las tarjetas ---------- */
+.resumen-caja {
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.resumen-cifra {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  background: var(--c-blanco);
+  border: 1px solid var(--c-borde);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+
+.resumen-cifra span {
+  color: var(--c-texto-suave);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.resumen-cifra strong {
+  color: var(--c-oscuro);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.resumen-cifra small {
+  color: var(--c-texto-suave);
+  font-size: 0.78rem;
+}
+
+.cifra-exito { color: var(--c-exito) !important; }
+.cifra-aviso { color: var(--c-aviso) !important; }
+
+/* ---------- COBRADOS HOY: cuadre de caja ---------- */
+.cuadre-caja {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  background: var(--c-blanco);
+  border: 1px solid var(--c-borde);
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+
+.cuadre-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cuadre-titulo h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cuadre-titulo span {
+  color: var(--c-texto-suave);
+  font-size: 0.8rem;
+}
+
+.cuadre-columnas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px 24px;
+}
+
+.cuadre-bloque {
+  padding: 4px 0;
+}
+
+.cuadre-fila {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  color: var(--c-texto-suave);
+  font-size: 0.84rem;
+}
+
+.cuadre-fila strong {
+  color: var(--c-oscuro);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cuadre-fila small {
+  color: var(--c-texto-tenue);
+}
+
+.cuadre-resta strong {
+  color: var(--c-peligro);
+}
+
+.cuadre-total {
+  margin-top: 2px;
+  border-top: 1px solid var(--c-borde);
+  color: var(--c-oscuro);
+  font-weight: 700;
+}
+
+.cuadre-total strong {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.cuadre-efectivo .cuadre-total strong {
+  color: var(--c-exito);
+}
+
+/* ---------- VENTANA DE COBRO (arriba, el teclado no la tapa) ---------- */
+.ventana-cobro {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; /* encima del encabezado fijo */
+  background: rgba(15, 23, 42, 0.5);
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.ventana-cobro[hidden],
+#bloque-efectivo[hidden],
+.cobro-error[hidden] {
+  display: none;
+}
+
+.ventana-caja {
+  max-width: 440px;
+  margin: 0 auto;
+  background: var(--c-blanco);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  font-family: var(--fuente);
+}
+
+.ventana-caja h3 {
+  text-align: center;
+  font-size: 1.05rem;
+}
+
+/* Cuenta: consumo, descuento y total */
+.cobro-cuenta {
+  border: 1px solid var(--c-borde);
+  border-radius: 10px;
+  padding: 4px 14px;
+}
+
+.cobro-fila,
+.cobro-descuento summary,
+.cobro-total,
+.cobro-cambio {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  color: var(--c-texto-suave);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.cobro-fila,
+.cobro-descuento summary {
+  padding: 9px 0;
+  border-bottom: 1px dashed var(--c-borde);
+}
+
+.cobro-fila strong,
+.cobro-descuento summary strong {
+  color: var(--c-oscuro);
+}
+
+/* Descuento plegable: casi nunca se usa, así no estorba */
+.cobro-descuento summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.cobro-descuento summary::-webkit-details-marker {
+  display: none;
+}
+
+.cobro-descuento summary span::after {
+  content: " (tocar para agregar)";
+  color: var(--c-texto-tenue);
+  font-weight: 500;
+  font-size: 0.78rem;
+}
+
+.cobro-descuento[open] summary span::after {
+  content: "";
+}
+
+.cobro-descuento summary strong.con-descuento {
+  color: var(--c-peligro);
+}
+
+.cobro-descuento[open] {
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--c-borde);
+}
+
+.cobro-descuento[open] summary {
+  border-bottom: 0;
+}
+
+.descuento-campos {
+  display: flex;
+  gap: 8px;
+}
+
+.descuento-tipo {
+  display: flex;
+  border: 1px solid var(--c-borde-fuerte);
+  border-radius: 9px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.descuento-tipo label {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.descuento-tipo input {
+  display: none;
+}
+
+.descuento-tipo label:has(input:checked) {
+  background: var(--c-primario);
+  color: var(--c-blanco);
+}
+
+#descuento-valor,
+#descuento-motivo {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  font-size: 1rem; /* 16px: el celular no hace zoom */
+  border: 1px solid var(--c-borde-fuerte);
+  border-radius: 9px;
+  font-family: var(--fuente);
+}
+
+#descuento-motivo {
+  margin-top: 8px;
+  font-size: 0.95rem;
+}
+
+.descuento-rapido,
+.billetes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.descuento-rapido button,
+.billetes button {
+  padding: 6px 10px;
+  border: 1px solid var(--c-borde-fuerte);
+  border-radius: 8px;
+  background: var(--c-fondo-suave);
+  color: var(--c-texto-medio);
+  font-family: var(--fuente);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.descuento-rapido button:hover,
+.billetes button:hover {
+  border-color: var(--c-primario);
+  color: var(--c-primario);
+}
+
+.cobro-error {
+  margin-top: 8px;
+  color: var(--c-peligro);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.cobro-total {
+  padding: 12px 0 10px;
+  color: var(--c-oscuro);
+  font-weight: 700;
+}
+
+.cobro-total strong {
+  color: var(--c-oscuro);
+  font-size: 1.45rem;
+}
+
+.cobro-cambio {
+  margin-top: 10px;
+}
+
+.cobro-cambio strong {
+  color: var(--c-exito);
+  font-size: 1.1rem;
+}
+
+.cobro-cambio strong.falta {
+  color: var(--c-peligro);
+}
+
+/* Métodos de pago: 3 botones grandes */
+.metodos-pago {
+  display: flex;
+  gap: 8px;
+}
+
+.metodos-pago label {
+  flex: 1;
+  padding: 10px 6px;
+  border: 1px solid var(--c-borde-fuerte);
+  border-radius: 9px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.metodos-pago input {
+  margin-right: 4px;
+}
+
+.metodos-pago label:has(input:checked) {
+  border-color: var(--c-primario);
+  background: var(--c-primario-suave);
+  color: var(--c-primario);
+}
+
+#bloque-efectivo label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+#cobro-recibido {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 1.1rem; /* 16px o más: el celular no hace zoom */
+  border: 1px solid var(--c-borde-fuerte);
+  border-radius: 9px;
+}
+
+.ventana-botones {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-cancelar-cobro,
+.btn-confirmar-cobro {
+  flex: 1;
+  padding: 12px;
+  border-radius: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-cancelar-cobro {
+  background: var(--c-fondo-suave);
+  color: var(--c-texto-medio);
+  border: 1px solid var(--c-borde-fuerte);
+}
+
+.btn-confirmar-cobro {
+  background: var(--c-primario);
+  color: var(--c-blanco);
+  border: none;
+}
+
+/* Celular: el resumen de arriba ocupa poco para que las cuentas se vean enseguida */
+@media (max-width: 650px) {
+  .resumen-caja {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .resumen-cifra:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .resumen-cifra {
+    padding: 10px 12px;
+  }
+
+  .resumen-cifra strong {
+    font-size: 1.1rem;
+  }
+
+  .cuadre-caja {
+    padding: 12px 14px;
+  }
+}

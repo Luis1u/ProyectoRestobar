@@ -1,0 +1,175 @@
+@import url("/css/Paleta.css"); /* colores del sistema */
+
+/* =================================================================
+   MENSAJE (un solo diseño para TODOS los mensajes del sistema)
+
+   Se usa en:
+   - views/parciales/Mensaje.ejs  (éxito / error / aviso / confirmación)
+   - public/js/Dialogo.js         (reemplaza a alert() y confirm())
+
+   Estructura:
+     <div class="mensaje mensaje-exito">          exito | error | aviso | info
+       <div class="mensaje-icono"> <svg/> </div>
+       <h2 class="mensaje-titulo">Pedido guardado</h2>
+       <p class="mensaje-texto">...</p>
+       <div class="mensaje-acciones"> botones .mensaje-boton .mensaje-boton-primario / -secundario </div>
+     </div>
+   ================================================================= */
+
+/* Página completa con el mensaje centrado (mesero) */
+.pagina-mensaje {
+  min-height: 100vh;
+  margin: 0;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--c-fondo);
+  font-family: var(--fuente);
+}
+
+/* Dentro del panel del administrador */
+.caja-contenedor-mensaje {
+  min-height: 60vh;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mensaje {
+  width: 100%;
+  max-width: 400px;
+  padding: 28px 24px 24px;
+  background: var(--c-blanco);
+  border: 1px solid var(--c-borde);
+  border-radius: 14px;
+  box-shadow: var(--sombra-flotante);
+  text-align: center;
+  font-family: var(--fuente);
+  color: var(--c-oscuro);
+}
+
+/* Icono de línea dentro de un círculo de color suave */
+.mensaje-icono {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mensaje-icono svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mensaje-exito .mensaje-icono { background: var(--c-exito-suave);   color: var(--c-exito); }
+.mensaje-error .mensaje-icono { background: var(--c-peligro-suave); color: var(--c-peligro); }
+.mensaje-aviso .mensaje-icono { background: var(--c-aviso-suave);   color: var(--c-aviso); }
+.mensaje-info  .mensaje-icono { background: var(--c-primario-suave); color: var(--c-primario); }
+
+.mensaje-titulo {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.mensaje-texto {
+  margin: 0;
+  color: var(--c-texto-suave);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  white-space: pre-line; /* respeta los saltos de línea del texto */
+}
+
+.mensaje-acciones {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+/* ---------- Botones del sistema ---------- */
+.mensaje-boton {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 16px;
+  border-radius: 8px;
+  font-family: var(--fuente);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.mensaje-boton-primario {
+  background: var(--c-primario);
+  color: var(--c-blanco);
+  border: 1px solid var(--c-primario);
+}
+
+.mensaje-boton-primario:hover {
+  background: var(--c-primario-hover);
+}
+
+.mensaje-boton-secundario {
+  background: var(--c-blanco);
+  color: var(--c-texto-medio);
+  border: 1px solid var(--c-borde-fuerte);
+}
+
+.mensaje-boton-secundario:hover {
+  background: var(--c-fondo-suave);
+}
+
+.mensaje-boton-peligro {
+  background: var(--c-peligro);
+  color: var(--c-blanco);
+  border: 1px solid var(--c-peligro);
+}
+
+/* ---------- Ventana flotante (Dialogo.js) ---------- */
+.dialogo-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 100000; /* encima de todo */
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 24, 40, 0.45);
+}
+
+/* ---------- Aviso flotante pequeño que se va solo (Dialogo.js: notificar) ---------- */
+.notificaciones {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100001;
+  width: calc(100% - 24px);
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notificacion {
+  padding: 12px 14px;
+  background: var(--c-oscuro);
+  color: var(--c-blanco);
+  border-radius: 10px;
+  box-shadow: var(--sombra-flotante);
+  font-family: var(--fuente);
+  font-size: 0.9rem;
+}

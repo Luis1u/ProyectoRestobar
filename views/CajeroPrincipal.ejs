@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cajero - Cobros</title>
+  <!-- Mismas tarjetas y encabezado que cocina; caja solo agrega lo suyo -->
+  <link rel="stylesheet" href="/css/PedidosEspera.css">
+  <link rel="stylesheet" href="/css/CocineroPrincipal.css">
+  <link rel="stylesheet" href="/css/CajeroPrincipal.css">
+  <link rel="stylesheet" href="/css/Mensaje.css">
+</head>
+<body>
+
+  <!-- CONTENEDOR FIJO DE NAVEGACIÓN -->
+  <div class="header-fijo-container">
+    <div class="header-fijo-contenido">
+      <header class="encabezado">
+        <h2>Cajero: <%= cajero.nombre %> <%= cajero.apellidoPaterno %></h2>
+        <h3>Cobros</h3>
+      </header>
+
+      <nav class="barra-filtros">
+        <button class="boton-filtro activo" onclick="cargarPedidos('/cajero/porCobrar', this)">POR COBRAR</button>
+        <button class="boton-filtro" onclick="cargarPedidos('/cajero/cobrados', this)">COBRADOS HOY</button>
+        <button class="boton-filtro cierre" onclick="cargarPedidos('/session/cierre', this)">CERRAR SESIÓN</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- CONTENIDO PRINCIPAL: se carga por fetch (CajeroPorCobrar.ejs / CajeroCobrados.ejs) -->
+  <div class="contenedor-principal">
+    <main id="contenedor-pedidos" class="lista-pedidos"></main>
+  </div>
+
+  <!-- VENTANA PARA COBRAR (o corregir un cobro). Aparece ARRIBA para que el teclado no la tape -->
+  <div id="ventana-cobro" class="ventana-cobro" hidden>
+    <div class="ventana-caja">
+      <h3 id="cobro-titulo">Cobrar mesa</h3>
+
+      <!-- 1. Cuenta: consumo - descuento = total a cobrar -->
+      <div class="cobro-cuenta">
+        <div class="cobro-fila"><span>Consumo</span><strong id="cobro-subtotal">Bs. 0.00</strong></div>
+
+        <details class="cobro-descuento" id="bloque-descuento">
+          <summary>
+            <span>Descuento</span>
+            <strong id="cobro-descuento">Bs. 0.00</strong>
+          </summary>
+          <div class="descuento-campos">
+            <div class="descuento-tipo" role="radiogroup" aria-label="Tipo de descuento">
+              <label><input type="radio" name="tipoDescuento" value="BS" checked onchange="actualizarVentanaCobro()"> Bs.</label>
+              <label><input type="radio" name="tipoDescuento" value="PORCENTAJE" onchange="actualizarVentanaCobro()"> %</label>
+            </div>
+            <input type="number" id="descuento-valor" min="0" step="0.5" inputmode="decimal" placeholder="0" oninput="actualizarVentanaCobro()">
+          </div>
+          <div class="descuento-rapido">
+            <button type="button" onclick="descuentoRapido(5)">5%</button>
+            <button type="button" onclick="descuentoRapido(10)">10%</button>
+            <button type="button" onclick="descuentoRapido(15)">15%</button>
+            <button type="button" onclick="descuentoRapido(0)">Sin descuento</button>
+          </div>
+          <input type="text" id="descuento-motivo" maxlength="100" placeholder="Motivo (opcional): cliente frecuente, cortesía..." autocomplete="off">
+          <p class="cobro-error" id="descuento-error" hidden></p>
+        </details>
+
+        <div class="cobro-total"><span>TOTAL A COBRAR</span><strong id="cobro-total">Bs. 0.00</strong></div>
+      </div>
+
+      <!-- 2. Método de pago -->
+      <div class="metodos-pago">
+        <label><input type="radio" name="metodo" value="EFECTIVO" checked onchange="actualizarVentanaCobro()"> Efectivo</label>
+        <label><input type="radio" name="metodo" value="QR" onchange="actualizarVentanaCobro()"> QR</label>
+        <label><input type="radio" name="metodo" value="TARJETA" onchange="actualizarVentanaCobro()"> Tarjeta</label>
+      </div>
+
+      <!-- Solo para EFECTIVO -->
+      <div id="bloque-efectivo">
+        <label for="cobro-recibido">Monto recibido (Bs.)</label>
+        <input type="number" id="cobro-recibido" min="0" step="0.5" inputmode="decimal" oninput="actualizarVentanaCobro()">
+        <!-- Billetes más comunes: un toque y listo -->
+        <div class="billetes" id="billetes"></div>
+        <div class="cobro-cambio"><span>CAMBIO</span><strong id="cobro-cambio">Bs. 0.00</strong></div>
+      </div>
+
+      <div class="ventana-botones">
+        <button type="button" class="btn-cancelar-cobro" onclick="cerrarVentanaCobro()">Cancelar</button>
+        <button type="button" class="btn-confirmar-cobro" id="btn-confirmar-cobro" onclick="confirmarCobro()">Cobrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/Dialogo.js"></script>
+  <script src="/js/CajeroPrincipal.js"></script>
+  <script type="module" src="/js/socket/CajeroPrincipal.js"></script>
+</body>
+</html>

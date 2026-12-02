@@ -1,0 +1,47 @@
+<%
+  // Sirve para registrar (cliente = null) y para modificar un cliente
+  const editando = cliente !== null;
+  const url = editando ? `/cliente/modificar/${cliente.pacecodcli}` : "/cliente/guardar";
+%>
+<div class="contenedor-formulario">
+  <h2><%= editando ? "Modificar cliente" : "Agregar cliente" %></h2>
+
+  <form id="formularioCliente" onsubmit="enviarFormularioAdmin(event, 'formularioCliente', '<%= url %>')">
+
+    <div class="grupo-campo">
+      <label for="cacerazsoc">Nombre o razón social</label>
+      <input type="text" id="cacerazsoc" name="cacerazsoc" maxlength="200" required
+             value="<%= editando ? cliente.cacerazsoc : '' %>"
+             oninput="convertirMayusculas(this)" style="text-transform: uppercase" />
+      <p id="error-cacerazsoc" class="cjaError"></p>
+    </div>
+
+    <div class="grupo-campo">
+      <label for="cacenitcli">NIT o carnet (opcional)</label>
+      <input type="text" id="cacenitcli" name="cacenitcli" maxlength="25"
+             value="<%= editando ? cliente.cacenitcli : '' %>" />
+      <p id="error-cacenitcli" class="cjaError"></p>
+    </div>
+
+    <div class="grupo-campo">
+      <label for="cacetelcli">Celular</label>
+      <input type="tel" id="cacetelcli" name="cacetelcli" inputmode="numeric" maxlength="15" required
+             value="<%= editando ? cliente.cacetelcli : '' %>" />
+      <p id="error-cacetelcli" class="cjaError"></p>
+    </div>
+
+    <div class="grupo-campo">
+      <label for="cacedircli">Dirección de entrega</label>
+      <input type="text" id="cacedircli" name="cacedircli" maxlength="200"
+             placeholder="Calle, número, zona y referencia"
+             value="<%= editando ? cliente.cacedircli : '' %>"
+             oninput="convertirMayusculas(this)" style="text-transform: uppercase" />
+      <p id="error-cacedircli" class="cjaError"></p>
+    </div>
+
+    <div class="acciones-formulario">
+      <button type="submit" class="boton boton-primario">Guardar</button>
+      <button type="button" class="boton boton-secundario" onclick="ActualizarContenido('/cliente/lista')">Cancelar</button>
+    </div>
+  </form>
+</div>

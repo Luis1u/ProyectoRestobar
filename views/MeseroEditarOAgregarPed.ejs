@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Editar o agregar a un pedido</title>
+    <link rel="stylesheet" href="/css/MeseroNuevoPedido.css">
+</head>
+<body>
+
+    <div class="contenedor-formulario">
+        <h2>Mis mesas con pedido</h2>
+        <p class="texto-ayuda">Toca una mesa para editar su pedido o agregarle productos.</p>
+
+        <!-- Solo se listan mesas OCUPADAS con un pedido activo de este mesero -->
+        <div class="grid-mesas" id="grid-mis-mesas">
+            <% mesas.forEach(mesa => { %>
+                <a href="/mesero/editarOAgregarPedido/<%= mesa.pamlcodmes %>" class="tarjeta-mesa <%= mesa.camlestmes %>" data-id="<%= mesa.pamlcodmes %>">
+                    Mesa <%= mesa.camlnummes %>
+                    <span><%= mesa.camlestmes %></span>
+                </a>
+            <% }) %>
+        </div>
+
+        <p class="texto-vacio" id="sin-mesas" style="<%= mesas.length > 0 ? 'display: none;' : '' %>">
+            No tienes mesas con pedidos activos.
+        </p>
+
+        <a href="/mesero/principal" class="boton boton-secundario">
+            Volver a inicio
+        </a>
+    </div>
+
+    <script type="module" src="/js/socket/MeseroEditarOAgregarPed.js"></script>
+</body>
+</html>

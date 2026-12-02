@@ -1,0 +1,399 @@
+=====================================================================================================
+   PROYECTO : Restobar Stella`s Sacur - Sistema de gestion de pedidos y operaciones
+   DUEÑO    : Luis David Calizaya Mollo
+   GERENTE  : Facundo Ballejos
+   SPRINTS  : 4 sprints de 25 dias cada uno
+=====================================================================================================
+
+COMO LEER ESTE ARCHIVO
+- Cada sprint muestra primero la EPICA, luego sus HISTORIAS DE USUARIO y luego las TAREAS.
+- Las tareas siguen la numeracion del Sprint 1:  TA-<grupo>-<numero>   (ej. TA-07-03)
+  Cada "grupo" es una historia de usuario dentro del sprint.
+- Columnas de las tareas:  ID | Tarea | Historia | Responsable | Estado | Est.
+- Estados: Terminado / En Progreso / Por Hacer
+
+RESUMEN DE EPICAS
+  EPIC01  Mesero                     -> gestionar pedidos desde el celular            (HU01 a HU06)
+  EPIC02  Cocinero y encargado de Bar -> visualizar y gestionar pedidos en tiempo real (HU07 a HU10)
+  EPIC03  Cajera                     -> registrar y gestionar los pagos               (HU11 a HU14)
+  EPIC04  Administrador              -> gestionar y supervisar todo el sistema        (HU15 a HU21)
+
+RESUMEN POR SPRINT
+  SPRINT 1 : HU20, HU15, HU18, HU19, HU01, HU07          (base del sistema: login, usuarios, menu, mesas, crear y ver pedidos)
+  SPRINT 2 : HU03, HU08, HU09, HU10, HU06                (cancelar, estados en cocina/bar, filtros, pedidos listos)
+  SPRINT 3 : HU02, HU04, HU05, HU06 (entregado), HU08 (tiempo real)   (editar, agregar, historial, entregar)
+  SPRINT 4 : HU11, HU12, HU13, HU14 (caja)  +  HU16, HU17, HU21 (resumen y reportes PDF)
+
+
+#####################################################################################################
+#                                                                                                   #
+#   SPRINT 1  -  Base del sistema                                              (YA REALIZADO)       #
+#                                                                                                   #
+#####################################################################################################
+
+-----------------------------------------------------------------------------------------------------
+EPICA EPIC04 - Administrador
+  Como Administrador deseo gestionar y supervisar toda la operacion del sistema (usuarios, pedidos,
+  reportes, mesas) para tener control total del negocio y tomar decisiones informadas.
+-----------------------------------------------------------------------------------------------------
+
+  HU20 - Como Administrador deseo poder acceder al sistema mediante un login para mantener segura la informacion.
+  HU15 - Como Administrador deseo gestionar usuarios del sistema para controlar el acceso y roles.
+  HU18 - Como Administrador deseo gestionar productos para tener organizado el menu.
+  HU19 - Como Administrador deseo gestionar mesas para organizar la atencion.
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-01-01  | Diseñar interfaz de login                                                     | HU20 | Luis Calizaya | Terminado   | 1
+  TA-01-02  | Validar credenciales en backend                                               | HU20 | Luis Calizaya | Terminado   | 1
+  TA-01-03  | Implementar encriptacion de contraseñas                                       | HU20 | Luis Calizaya | Terminado   | 2
+  TA-01-04  | Gestionar sesiones de usuario                                                 | HU20 | Luis Calizaya | Terminado   | 1
+  TA-01-05  | Manejar errores de autenticacion                                              | HU20 | Luis Calizaya | Terminado   | 1
+  TA-01-06  | Pruebas                                                                       | HU20 | Luis Calizaya | En Progreso | 3
+  TA-02-01  | Diseñar e implementar la clase Usuario                                        | HU15 | Luis Calizaya | Terminado   | 1
+  TA-02-02  | Diseñar e implementar la tabla usuario en la base de datos                    | HU15 | Luis Calizaya | Terminado   | 1
+  TA-02-03  | Diseñar la pantalla para el registro, modificacion y eliminacion de usuarios  | HU15 | Luis Calizaya | Terminado   | 2
+  TA-02-04  | Diseñar el diagrama de secuencia y/o actividades para la gestion de usuarios  | HU15 | Luis Calizaya | Por Hacer   | 1
+  TA-02-05  | Programar la validacion de los campos de usuarios                             | HU15 | Luis Calizaya | Terminado   | 2
+  TA-02-06  | Programar el registro, modificacion y eliminacion de usuarios                 | HU15 | Luis Calizaya | Terminado   | 2
+  TA-02-07  | Pruebas                                                                       | HU15 | Luis Calizaya | En Progreso | 3
+  TA-03-01  | Diseñar e implementar la clase Producto                                       | HU18 | Luis Calizaya | Terminado   | 1
+  TA-03-02  | Diseñar e implementar la tabla "productos" en la base de datos                | HU18 | Luis Calizaya | Terminado   | 1
+  TA-03-03  | Diseñar la pantalla para registrar, editar y eliminar productos               | HU18 | Luis Calizaya | Terminado   | 2
+  TA-03-04  | Diseñar el diagrama de secuencia y/o actividades para la gestion de productos | HU18 | Luis Calizaya | Por Hacer   | 1
+  TA-03-05  | Programar la validacion de los datos de los productos                         | HU18 | Luis Calizaya | Terminado   | 2
+  TA-03-06  | Programar el registro, modificacion y eliminacion de productos                | HU18 | Luis Calizaya | Terminado   | 2
+  TA-03-07  | Pruebas                                                                       | HU18 | Luis Calizaya | En Progreso | 3
+  TA-04-01  | Diseñar e implementar la clase Mesa                                           | HU19 | Luis Calizaya | Terminado   | 1
+  TA-04-02  | Diseñar e implementar la tabla mesa en la base de datos                       | HU19 | Luis Calizaya | Terminado   | 1
+  TA-04-03  | Diseñar la pantalla para registrar, editar y eliminar mesas                   | HU19 | Luis Calizaya | Terminado   | 1
+  TA-04-04  | Diseñar el diagrama de secuencia y/o actividades para la gestion de mesas     | HU19 | Luis Calizaya | Por Hacer   | 1
+  TA-04-05  | Programar la validacion de los datos de las mesas                             | HU19 | Luis Calizaya | Terminado   | 2
+  TA-04-06  | Programar el registro, modificacion y eliminacion de mesas                    | HU19 | Luis Calizaya | Terminado   | 2
+  TA-04-07  | Pruebas                                                                       | HU19 | Luis Calizaya | En Progreso | 3
+
+-----------------------------------------------------------------------------------------------------
+EPICA EPIC01 - Mesero
+  Como Mesero deseo gestionar pedidos desde mi celular para agilizar la atencion al cliente y evitar errores.
+-----------------------------------------------------------------------------------------------------
+
+  HU01 - Como Mesero deseo crear pedidos para registrar rapidamente lo que el cliente solicita.
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-05-01  | Diseñar las clases "Pedido" y "DetallePedido" con sus atributos               | HU01 | Luis Calizaya | Terminado   | 3
+  TA-05-02  | Diseñar e implementar las tablas "pedido" y "detalle_pedido" y sus relaciones | HU01 | Luis Calizaya | Terminado   | 4
+  TA-05-03  | Diseñar la pantalla para la creacion de pedidos                               | HU01 | Luis Calizaya | Terminado   | 2
+  TA-05-04  | Diseñar el flujo del proceso mediante diagramas de secuencia o actividades    | HU01 | Luis Calizaya | Por Hacer   | 2
+  TA-05-05  | Programar la seleccion de productos y el registro de cantidades               | HU01 | Luis Calizaya | Terminado   | 3
+  TA-05-06  | Programar la asociacion del pedido a una mesa                                 | HU01 | Luis Calizaya | Terminado   | 2
+  TA-05-07  | Programar la asignacion automatica de fecha y hora                            | HU01 | Luis Calizaya | Terminado   | 1
+  TA-05-08  | Programar el calculo automatico del total del pedido                          | HU01 | Luis Calizaya | Terminado   | 3
+  TA-05-09  | Programar las validaciones de datos                                           | HU01 | Luis Calizaya | Terminado   | 3
+  TA-05-10  | Programar el registro del pedido y su detalle en la base de datos             | HU01 | Luis Calizaya | Terminado   | 3
+  TA-05-11  | Pruebas                                                                       | HU01 | Luis Calizaya | En Progreso | 4
+
+-----------------------------------------------------------------------------------------------------
+EPICA EPIC02 - Cocinero y encargado de Bar
+  Como Cocinero y encargado de Bar deseo visualizar y gestionar los pedidos en tiempo real para
+  organizarlos, prepararlos y actualizar su estado.
+-----------------------------------------------------------------------------------------------------
+
+  HU07 - Como cocinero/bar deseo visualizar los pedidos para conocer que ordenes deben prepararse.
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-06-01  | Diseñar la vista para la visualizacion de pedidos en cocina/bar               | HU07 | Luis Calizaya | Terminado   | 1
+  TA-06-02  | Diseñar el flujo de visualizacion de pedidos (diagrama de secuencia/activ.)   | HU07 | Luis Calizaya | Por Hacer   | 1
+  TA-06-03  | Programar la consulta de pedidos desde la base de datos                       | HU07 | Luis Calizaya | Terminado   | 2
+  TA-06-04  | Programar la visualizacion de la lista de pedidos con sus detalles            | HU07 | Luis Calizaya | Terminado   | 2
+  TA-06-05  | Pruebas                                                                       | HU07 | Luis Calizaya | En Progreso | 3
+
+  TOTAL ESFUERZO SPRINT 1: 83   (suma de las 43 tareas; el grafico de la planilla del Sprint 1 muestra 70)
+
+
+#####################################################################################################
+#                                                                                                   #
+#   SPRINT 2  -  Cancelar pedidos y gestion de estados en cocina/bar                                #
+#                                                                                                   #
+#####################################################################################################
+
+-----------------------------------------------------------------------------------------------------
+EPICA EPIC01 - Mesero
+-----------------------------------------------------------------------------------------------------
+
+  HU03 - Como Mesero deseo cancelar pedidos para anular solicitudes incorrectas.
+  HU06 - Como Mesero deseo ver pedidos listos para entregar al cliente su pedido.
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-07-01  | Crear la ruta /cancelarPedido y la consulta de pedidos que aun se pueden      | HU03 | Luis Calizaya | Terminado   | 2
+            | cancelar (cocina o bar en ESPERA) del mesero que los hizo                     |      |               |             |
+  TA-07-02  | Diseñar la vista PedidosCancelarMesero.ejs (cancelar comida, bebida o ambos)  | HU03 | Luis Calizaya | Terminado   | 2
+  TA-07-03  | Programar la cancelacion en una transaccion (Services/cancelarPedidoMesero.js)| HU03 | Luis Calizaya | Terminado   | 3
+  TA-07-04  | Devolver el stock de los productos cancelados y marcar el detalle como        | HU03 | Luis Calizaya | Terminado   | 2
+            | cancelado (cadpestdet = false)                                                |      |               |             |
+  TA-07-05  | Liberar la mesa si ya no queda ni comida ni bebida activa                     | HU03 | Luis Calizaya | Terminado   | 1
+  TA-07-06  | Avisar por websocket: mesa libre, stock y quitar el pedido de cocina/bar      | HU03 | Luis Calizaya | Terminado   | 2
+  TA-07-07  | Diseñar el diagrama de secuencia y/o actividades de la cancelacion            | HU03 | Luis Calizaya | Por Hacer   | 1
+  TA-07-08  | Pruebas                                                                       | HU03 | Luis Calizaya | Terminado   | 2
+  TA-08-01  | Crear la ruta /pedidosListos y la consulta de pedidos LISTOS del mesero       | HU06 | Luis Calizaya | Terminado   | 2
+  TA-08-02  | Diseñar la vista MeseroPedidosListos.ejs con filtro Todos / Cocina / Bar      | HU06 | Luis Calizaya | Terminado   | 2
+  TA-08-03  | Contador de pedidos listos en el menu del mesero (sube y baja por websocket)   | HU06 | Luis Calizaya | Terminado   | 2
+  TA-08-04  | Sonido distinto cuando cocina o bar marca un pedido LISTO                     | HU06 | Luis Calizaya | Terminado   | 1
+  TA-08-05  | Agregar/quitar tarjetas en tiempo real (listo / volver a preparacion)         | HU06 | Luis Calizaya | Terminado   | 2
+  TA-08-06  | Pruebas                                                                       | HU06 | Luis Calizaya | Terminado   | 2
+
+-----------------------------------------------------------------------------------------------------
+EPICA EPIC02 - Cocinero y encargado de Bar
+-----------------------------------------------------------------------------------------------------
+
+  HU08 - Como cocinero/bar deseo actualizar el estado del pedido para reflejar el progreso de preparacion.
+  HU09 - Como cocinero/bar deseo filtrar pedidos por estado para gestionar mejor el flujo de trabajo.
+  HU10 - Como cocinero/bar deseo modificar el estado de un pedido para corregir errores durante su gestion.
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-09-01  | Crear la ruta /estadoAPreparacion/:idPedido (ESPERA -> EN_PREPARACION)        | HU08 | Luis Calizaya | Terminado   | 2
+  TA-09-02  | Crear la ruta /estadoPrepAListo/:idPedido (EN_PREPARACION -> LISTO)           | HU08 | Luis Calizaya | Terminado   | 2
+  TA-09-03  | Consultas que cambian el estado SOLO si el estado anterior es el correcto     | HU08 | Luis Calizaya | Terminado   | 2
+            | (evita que dos cocineros tomen el mismo pedido)                               |      |               |             |
+  TA-09-04  | Pruebas                                                                       | HU08 | Luis Calizaya | Terminado   | 2
+  TA-10-01  | Pestañas EN ESPERA / EN PREPARACION / LISTOS (carga por fetch)                | HU09 | Luis Calizaya | Terminado   | 2
+  TA-10-02  | Rutas y vistas de pedidos EN_PREPARACION y LISTOS para cocina y bar           | HU09 | Luis Calizaya | Terminado   | 3
+  TA-10-03  | Pruebas                                                                       | HU09 | Luis Calizaya | Terminado   | 1
+  TA-11-01  | Volver un pedido EN_PREPARACION a ESPERA (/volverAEspera)                     | HU10 | Luis Calizaya | Terminado   | 2
+  TA-11-02  | Volver un pedido LISTO a EN_PREPARACION (/volverAPreparacion)                 | HU10 | Luis Calizaya | Terminado   | 2
+  TA-11-03  | Pruebas                                                                       | HU10 | Luis Calizaya | Terminado   | 1
+
+  TOTAL ESFUERZO SPRINT 2: 45
+
+
+#####################################################################################################
+#                                                                                                   #
+#   SPRINT 3  -  Editar, agregar, historial, entregar y tiempo real completo                        #
+#                                                                                                   #
+#####################################################################################################
+
+-----------------------------------------------------------------------------------------------------
+EPICA EPIC01 - Mesero
+-----------------------------------------------------------------------------------------------------
+
+  HU02 - Como Mesero deseo editar los pedidos para corregir cambios solicitados por el cliente.
+  HU04 - Como Mesero deseo agregar productos a un pedido ya registrado para incluir solicitudes adicionales.
+  HU05 - Como Mesero deseo ver el historial de pedidos para verificar informacion en caso de reclamos.
+  HU06 - Como Mesero deseo ver pedidos listos para entregar al cliente su pedido.  (continuacion: ENTREGADO)
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-12-01  | Consulta de "mis mesas": mesas OCUPADAS con pedido activo del mesero          | HU02 | Luis Calizaya | Terminado   | 1
+  TA-12-02  | Vista MeseroEditarOAgregarPed.ejs (lista de mis mesas, se actualiza sola)     | HU02 | Luis Calizaya | Terminado   | 1
+  TA-12-03  | Abrir el pedido de una mesa: cargar en el carrito SOLO la parte (comida o     | HU02 | Luis Calizaya | Terminado   | 3
+            | bebida) que sigue en ESPERA y mostrar solo esas categorias                    |      |               |             |
+  TA-12-04  | Servicio editarPedido.js: bloquear el pedido (FOR UPDATE), validar dueño y    | HU02 | Luis Calizaya | Terminado   | 4
+            | partes editables, ajustar stock por diferencia y reemplazar el detalle        |      |               |             |
+  TA-12-05  | Avisar a cocina/bar en tiempo real: tarjeta actualizada y resaltada           | HU02 | Luis Calizaya | Terminado   | 2
+            | "MODIFICADO", nueva o quitada                                                 |      |               |             |
+  TA-12-06  | Si cocina/bar toma el pedido mientras se edita: aviso y recarga automatica    | HU02 | Luis Calizaya | Terminado   | 1
+  TA-12-07  | Pantalla de productos responsive: icono ⚠ de aviso, nota en caja superior     | HU02 | Luis Calizaya | Terminado   | 2
+            | (el teclado no la tapa), primera categoria abierta                            |      |               |             |
+  TA-12-08  | Diseñar el diagrama de secuencia y/o actividades de editar pedido             | HU02 | Luis Calizaya | Por Hacer   | 1
+  TA-12-09  | Pruebas                                                                       | HU02 | Luis Calizaya | Terminado   | 2
+  TA-13-01  | Si la parte sigue en ESPERA (o no existe), agregar al MISMO pedido            | HU04 | Luis Calizaya | Terminado   | 1
+  TA-13-02  | Si cocina y bar ya lo tomaron: pedido NUEVO en la misma mesa (/agregarPedido) | HU04 | Luis Calizaya | Terminado   | 2
+  TA-13-03  | Pruebas                                                                       | HU04 | Luis Calizaya | Terminado   | 1
+  TA-14-01  | Consulta del historial del dia del mesero con nombres de mesero, cocinero y   | HU05 | Luis Calizaya | Terminado   | 2
+            | bartender (una sola consulta para todos los productos)                        |      |               |             |
+  TA-14-02  | Vistas MeseroHistorial.ejs / MeseroHistorialLista.ejs con el diseño de        | HU05 | Luis Calizaya | Terminado   | 2
+            | tarjetas de cocina, estados en colores y total                                |      |               |             |
+  TA-14-03  | Historial en tiempo real (se recarga ante cualquier cambio de pedido)         | HU05 | Luis Calizaya | Terminado   | 1
+  TA-14-04  | Pruebas                                                                       | HU05 | Luis Calizaya | Terminado   | 1
+  TA-15-01  | Boton "Marcar Entregado" con confirmacion (LISTO -> ENTREGADO)                | HU06 | Luis Calizaya | Terminado   | 2
+  TA-15-02  | Los entregados de hoy se quedan en la lista con la etiqueta "✓ ENTREGADO"     | HU06 | Luis Calizaya | Terminado   | 1
+  TA-15-03  | El contador del menu solo baja en la pantalla del mesero dueño del pedido     | HU06 | Luis Calizaya | Terminado   | 1
+  TA-15-04  | Pruebas                                                                       | HU06 | Luis Calizaya | Terminado   | 1
+
+-----------------------------------------------------------------------------------------------------
+EPICA EPIC02 - Cocinero y encargado de Bar
+-----------------------------------------------------------------------------------------------------
+
+  HU08 - Como cocinero/bar deseo actualizar el estado del pedido para reflejar el progreso de preparacion.  (continuacion)
+  HU10 - Como cocinero/bar deseo modificar el estado de un pedido para corregir errores.  (continuacion)
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-16-01  | Evento websocket "estadoPedidoCambiado" en cada cambio de estado              | HU08 | Luis Calizaya | Terminado   | 2
+  TA-16-02  | Tiempo real en todas las pestañas: si otro cocinero toma un pedido sale de    | HU08 | Luis Calizaya | Terminado   | 2
+            | EN ESPERA; EN PREPARACION y LISTOS se recargan solas                          |      |               |             |
+  TA-16-03  | Ignorar respuestas viejas al cambiar rapido de pestaña (no se mezclan)        | HU08 | Luis Calizaya | Terminado   | 1
+  TA-16-04  | Pruebas                                                                       | HU08 | Luis Calizaya | Terminado   | 1
+  TA-17-01  | Un pedido ENTREGADO ya no puede volver a preparacion (se ve sin boton)        | HU10 | Luis Calizaya | Terminado   | 1
+  TA-17-02  | Pruebas                                                                       | HU10 | Luis Calizaya | Terminado   | 1
+
+-----------------------------------------------------------------------------------------------------
+EPICA EPIC04 - Administrador (apoyo para las pruebas)
+-----------------------------------------------------------------------------------------------------
+
+  HU18 / HU19 - datos de prueba y reinicio
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-18-01  | Script extras/datosPrueba.js: 8 categorias y 25 productos de prueba           | HU18 | Luis Calizaya | Terminado   | 1
+  TA-18-02  | Script extras/reiniciarPedidos.js: respaldo, borrar pedidos y crear 20 mesas  | HU19 | Luis Calizaya | Terminado   | 1
+
+  TOTAL ESFUERZO SPRINT 3: 42
+
+
+#####################################################################################################
+#                                                                                                   #
+#   SPRINT 4  -  Caja (cobros), resumen del negocio y reportes PDF                                  #
+#                                                                                                   #
+#####################################################################################################
+
+-----------------------------------------------------------------------------------------------------
+EPICA EPIC03 - Cajera
+  Como Cajera deseo registrar y gestionar los pagos de los pedidos para llevar un control correcto de ingresos.
+-----------------------------------------------------------------------------------------------------
+
+  HU11 - Como Cajera deseo ver los pedidos listos para pagar para proceder con el cobro.
+  HU12 - Como Cajera deseo registrar el pago de un pedido para completar la transaccion y marcarlo como finalizado.
+  HU13 - Como Cajera deseo revisar los pagos realizados para llevar control y atender reclamos.
+  HU14 - Como Cajera deseo corregir un pago registrado incorrectamente para solucionar errores.
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-19-01  | Diseñar e implementar la tabla apagped (cobros) y la columna                  | HU11 | Luis Calizaya | Terminado   | 2
+            | apedpro.fappcodpag (extras/crearTablaPagos.js)                                |      |               |             |
+  TA-19-02  | Rol CAJERO en el login y ruta protegida /cajero                               | HU11 | Luis Calizaya | Terminado   | 1
+  TA-19-03  | Pestaña POR COBRAR: una tarjeta por mesa con sus pedidos, productos y total   | HU11 | Luis Calizaya | Terminado   | 3
+  TA-19-04  | El boton Cobrar solo aparece cuando todo fue ENTREGADO                        | HU11 | Luis Calizaya | Terminado   | 1
+  TA-19-05  | Diseñar el diagrama de secuencia y/o actividades del cobro                    | HU11 | Luis Calizaya | Por Hacer   | 1
+  TA-19-06  | Pruebas                                                                       | HU11 | Luis Calizaya | Terminado   | 1
+  TA-20-01  | Ventana de cobro: metodo (EFECTIVO/QR/TARJETA), monto recibido y cambio       | HU12 | Luis Calizaya | Terminado   | 2
+  TA-20-02  | Servicio cobrarMesa.js: transaccion, validaciones y mesa LIBRE al terminar    | HU12 | Luis Calizaya | Terminado   | 4
+  TA-20-03  | Ticket en PDF para impresora termica de 80 mm (Services/ticketPDF.js)         | HU12 | Luis Calizaya | Terminado   | 3
+  TA-20-04  | Tiempo real: mesa LIBRE para meseros, "COBRADO" en el historial               | HU12 | Luis Calizaya | Terminado   | 1
+  TA-20-05  | Probar con la impresora termica real                                          | HU12 | Luis Calizaya | Por Hacer   | 1
+  TA-20-06  | Pruebas                                                                       | HU12 | Luis Calizaya | Terminado   | 2
+  TA-21-01  | Pestaña COBRADOS HOY con total del dia por metodo de pago                     | HU13 | Luis Calizaya | Terminado   | 2
+  TA-21-02  | Boton "Ver ticket" para reimprimir                                            | HU13 | Luis Calizaya | Terminado   | 1
+  TA-21-03  | Pruebas                                                                       | HU13 | Luis Calizaya | Terminado   | 1
+  TA-22-01  | Corregir metodo de pago y monto recibido de un cobro (con confirmacion)       | HU14 | Luis Calizaya | Terminado   | 2
+  TA-22-02  | Pruebas                                                                       | HU14 | Luis Calizaya | Terminado   | 1
+
+-----------------------------------------------------------------------------------------------------
+EPICA EPIC04 - Administrador
+-----------------------------------------------------------------------------------------------------
+
+  HU16 - Como Administrador deseo visualizar reportes de ventas para analizar los ingresos del negocio.
+  HU17 - Como Administrador deseo visualizar reportes de pedidos para analizar la demanda y operacion.
+  HU21 - Como Administrador deseo visualizar informacion resumida del negocio para tomar decisiones rapidas.
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-23-01  | Consultas de ventas por dia, metodo de pago, mesero y productos vendidos    | HU16 | Luis Calizaya | Terminado   | 2
+            | (Models/reportes.js)                                                          |      |               |             |
+  TA-23-02  | Reporte de Ventas en PDF: rango de fechas y metodo; resumen + 5 tablas        | HU16 | Luis Calizaya | Terminado   | 3
+  TA-23-03  | Diseñar el diagrama de secuencia y/o actividades de los reportes              | HU16 | Luis Calizaya | Por Hacer   | 1
+  TA-23-04  | Pruebas                                                                       | HU16 | Luis Calizaya | Terminado   | 1
+  TA-24-01  | Consulta de pedidos por fecha y mesero, con el estado de cocina, bar y caja   | HU17 | Luis Calizaya | Terminado   | 2
+  TA-24-02  | Pantalla "Pedidos de hoy" de todos los meseros, en tiempo real               | HU17 | Luis Calizaya | Terminado   | 2
+            | (antes el menu "Pedidos" apuntaba a una ruta que no existia)                  |      |               |             |
+  TA-24-03  | Reporte de Pedidos en PDF: detalle y los 10 productos mas pedidos             | HU17 | Luis Calizaya | Terminado   | 2
+  TA-24-04  | Pruebas                                                                       | HU17 | Luis Calizaya | Terminado   | 1
+  TA-25-01  | Panel RESUMEN: ventas de hoy, ticket promedio, por cobrar, pedidos y mesas    | HU21 | Luis Calizaya | Terminado   | 3
+  TA-25-02  | Estado de mesas, cocina y bar ahora, ventas de 7 dias, mas vendidos,          | HU21 | Luis Calizaya | Terminado   | 3
+            | stock bajo, cobros por metodo y meseros del dia                               |      |               |             |
+  TA-25-03  | Tiempo real del resumen y de "Pedidos de hoy" (socket)                        | HU21 | Luis Calizaya | Terminado   | 1
+  TA-25-04  | Pruebas                                                                       | HU21 | Luis Calizaya | Terminado   | 1
+
+  HU15 / HU18 / HU19 - reportes de las listas del administrador
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-26-01  | Menu REPORTES con ventana de filtros (views/ReporteDialogo.ejs)               | HU16 | Luis Calizaya | Terminado   | 2
+  TA-26-02  | Servicio reportePDF.js: una sola funcion arma TODOS los reportes A4          | HU16 | Luis Calizaya | Terminado   | 3
+            | (logo, filtros, resumen, tablas que siguen en otra hoja, "Pagina x de y")    |      |               |             |
+  TA-26-03  | Reportes de Personas y de Usuarios (por estado y rol)                         | HU15 | Luis Calizaya | Terminado   | 1
+  TA-26-04  | Reportes de Productos (categoria, estado, solo stock bajo) y de Categorias    | HU18 | Luis Calizaya | Terminado   | 1
+  TA-26-05  | Reporte de Mesas (libres / ocupadas)                                          | HU19 | Luis Calizaya | Terminado   | 1
+
+-----------------------------------------------------------------------------------------------------
+PRUEBAS GENERALES DEL SPRINT 4
+-----------------------------------------------------------------------------------------------------
+  TA-27-01  | Prueba automatica de todo el flujo (extras/pruebaCompleta.js, 158 pruebas,    | Todas| Luis Calizaya | Terminado   | 3
+            | no modifica datos)                                                            |      |               |             |
+  TA-27-02  | Pruebas con varios celulares a la vez (mesero, cocina, bar, caja y admin)     | Todas| Luis Calizaya | En Progreso | 2
+
+-----------------------------------------------------------------------------------------------------
+HISTORIAS NUEVAS (no estaban en el backlog original): PARA LLEVAR, DELIVERY Y CLIENTES
+-----------------------------------------------------------------------------------------------------
+
+EPICA EPIC01 - Mesero
+  HU22 - Como Mesero deseo tomar un pedido PARA LLEVAR de un cliente registrado para atender a quien
+         no se queda a comer en el local.
+EPICA EPIC04 - Administrador
+  HU23 - Como Administrador deseo gestionar CLIENTES y REPARTIDORES para tenerlos listos al crear pedidos.
+  HU24 - Como Administrador deseo crear pedidos DELIVERY eligiendo cliente, mesero y repartidor para que
+         el mesero se lo entregue al repartidor correcto.
+EPICA EPIC02 / EPIC03 - Cocina, bar y caja
+  (mismas pantallas: ahora muestran y cobran tambien los pedidos para llevar y delivery)
+
+  ID        | Tarea                                                                         | HU   | Responsable   | Estado      | Est.
+  ----------|-------------------------------------------------------------------------------|------|---------------|-------------|-----
+  TA-28-01  | BD: columna apedpro.cappdirent y 2 "mesas especiales" (PARA LLEVAR / DELIVERY)| HU24 | Luis Calizaya | Terminado   | 2
+            | (extras/crearModuloDelivery.js)                                               |      |               |             |
+  TA-28-02  | Modelo y rutas de CLIENTES (lista, nuevo, modificar, eliminar/dar alta)       | HU23 | Luis Calizaya | Terminado   | 3
+  TA-28-03  | Modelo y rutas de REPARTIDORES (se reescribio: estaba desactualizado y sin    | HU23 | Luis Calizaya | Terminado   | 3
+            | conectar a app.js)                                                            |      |               |             |
+  TA-28-04  | Menu del administrador: Clientes, Repartidores y Pedidos > Nuevo delivery     | HU23 | Luis Calizaya | Terminado   | 1
+  TA-29-01  | Tarjeta "Para llevar" en la pantalla de mesas y pantalla para elegir cliente  | HU22 | Luis Calizaya | Terminado   | 2
+            | (buscador y lista que se actualiza sola)                                      |      |               |             |
+  TA-29-02  | Guardar pedido LLEVAR sin ocupar mesa (guardarPedidoTransaccional por tipo)   | HU22 | Luis Calizaya | Terminado   | 3
+  TA-29-03  | Cocina y bar muestran "PARA LLEVAR - CLIENTE" en tiempo real                  | HU22 | Luis Calizaya | Terminado   | 2
+  TA-29-04  | Pruebas                                                                       | HU22 | Luis Calizaya | Terminado   | 2
+  TA-30-01  | Formulario de delivery (cliente, direccion, mesero y repartidor) y pantalla   | HU24 | Luis Calizaya | Terminado   | 3
+            | de productos en modo DELIVERY                                                 |      |               |             |
+  TA-30-02  | Guardar el delivery a nombre del mesero elegido y avisarle en tiempo real     | HU24 | Luis Calizaya | Terminado   | 2
+  TA-30-03  | El mesero ve el repartidor y entrega ("Entregar al repartidor")               | HU24 | Luis Calizaya | Terminado   | 2
+  TA-30-04  | WhatsApp al repartidor al CREAR el delivery (API oficial o enlace wa.me)      | HU24 | Luis Calizaya | Terminado   | 4
+            | (Services/whatsapp.js y Services/entregaDelivery.js)                          |      |               |             |
+  TA-30-05  | Configurar la API de WhatsApp Business con credenciales reales (.env)         | HU24 | Luis Calizaya | Por Hacer   | 2
+  TA-30-06  | Pruebas                                                                       | HU24 | Luis Calizaya | Terminado   | 3
+  TA-31-01  | Caja: cobrar para llevar y delivery pedido por pedido (no juntos como mesas)  | HU12 | Luis Calizaya | Terminado   | 3
+  TA-31-02  | Historial, "Pedidos de hoy", resumen y reportes con los nuevos tipos          | HU16 | Luis Calizaya | Terminado   | 2
+  TA-31-03  | Editar un pedido para llevar / delivery (hoy solo se pueden cancelar)         | HU22 | Luis Calizaya | Por Hacer   | 3
+
+  TOTAL ESFUERZO SPRINT 4: 106
+
+
+=====================================================================================================
+ESTADO FINAL DE LAS HISTORIAS
+=====================================================================================================
+  HU01 Crear pedidos ........................ Terminado   (Sprint 1)
+  HU02 Editar pedidos ....................... Terminado   (Sprint 3)
+  HU03 Cancelar pedidos ..................... Terminado   (Sprint 2)
+  HU04 Agregar productos a un pedido ........ Terminado   (Sprint 3)
+  HU05 Historial de pedidos ................. Terminado   (Sprint 3)
+  HU06 Ver pedidos listos / entregar ........ Terminado   (Sprint 2 y 3)
+  HU07 Visualizar pedidos (cocina/bar) ...... Terminado   (Sprint 1)
+  HU08 Actualizar estado del pedido ......... Terminado   (Sprint 2 y 3)
+  HU09 Filtrar pedidos por estado ........... Terminado   (Sprint 2)
+  HU10 Modificar estado de un pedido ........ Terminado   (Sprint 2 y 3)
+  HU11 Ver pedidos para pagar ............... Terminado   (Sprint 4)
+  HU12 Registrar el pago .................... Terminado   (Sprint 4)
+  HU13 Revisar pagos realizados ............. Terminado   (Sprint 4)
+  HU14 Corregir un pago ..................... Terminado   (Sprint 4)
+  HU15 Gestionar usuarios ................... Terminado   (Sprint 1)
+  HU16 Reportes de ventas ................... Terminado   (Sprint 4)
+  HU17 Reportes de pedidos .................. Terminado   (Sprint 4)
+  HU18 Gestionar productos .................. Terminado   (Sprint 1)
+  HU19 Gestionar mesas ...................... Terminado   (Sprint 1)
+  HU20 Login ................................ Terminado   (Sprint 1)
+  HU21 Informacion resumida del negocio ..... Terminado   (Sprint 4)
+  HU22 Pedido para llevar (mesero) .......... Terminado   (Sprint 4, historia nueva)
+  HU23 Clientes y repartidores .............. Terminado   (Sprint 4, historia nueva)
+  HU24 Pedido delivery + WhatsApp ........... Terminado   (Sprint 4, historia nueva; WhatsApp automatico por configurar)
+
+  Pendientes que se repiten en casi todas: los diagramas de secuencia/actividades (Por Hacer)
+  y las pruebas con dispositivos reales.

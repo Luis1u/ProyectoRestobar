@@ -1,0 +1,48 @@
+<%
+  // Sirve para registrar (repartidor = null) y para modificar el vehículo de un repartidor
+  const editando = repartidor !== null;
+  const url = editando ? `/repartidor/modificar/${repartidor.parpcodrep}` : "/repartidor/guardar";
+%>
+<div class="contenedor-formulario">
+  <h2><%= editando ? "Modificar repartidor" : "Agregar repartidor" %></h2>
+
+  <form id="formularioRepartidor" onsubmit="enviarFormularioAdmin(event, 'formularioRepartidor', '<%= url %>')">
+
+    <!-- Un repartidor es una persona ya registrada en "Lista de Personas" -->
+    <div class="grupo-campo">
+      <label for="farpcodper">Persona</label>
+      <% if (editando) { %>
+        <p><strong><%= repartidor.nombre %></strong> · Celular <%= repartidor.capsnumcel %></p>
+      <% } else { %>
+        <select id="farpcodper" name="farpcodper" required>
+          <option value="">Elige una persona</option>
+          <% personas.forEach((p) => { %>
+            <option value="<%= p.papscodper %>">
+              <%= p.capsnomper %> <%= p.capsapepat %> · CI <%= p.capsnumcid %> · <%= p.capsnumcel || "sin celular" %>
+            </option>
+          <% }) %>
+        </select>
+        <% if (personas.length === 0) { %>
+          <p class="cjaError">No hay personas disponibles: primero regístralas en Lista de Personas.</p>
+        <% } %>
+        <p id="error-farpcodper" class="cjaError"></p>
+      <% } %>
+    </div>
+
+    <div class="grupo-campo">
+      <label for="carptipveh">Vehículo</label>
+      <select id="carptipveh" name="carptipveh" required>
+        <option value="">Elige el vehículo</option>
+        <% VEHICULOS.forEach((v) => { %>
+          <option value="<%= v %>" <%= editando && repartidor.carptipveh === v ? "selected" : "" %>><%= v %></option>
+        <% }) %>
+      </select>
+      <p id="error-carptipveh" class="cjaError"></p>
+    </div>
+
+    <div class="acciones-formulario">
+      <button type="submit" class="boton boton-primario">Guardar</button>
+      <button type="button" class="boton boton-secundario" onclick="ActualizarContenido('/repartidor/lista')">Cancelar</button>
+    </div>
+  </form>
+</div>

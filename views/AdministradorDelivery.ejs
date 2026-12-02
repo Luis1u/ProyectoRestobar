@@ -1,0 +1,60 @@
+<!-- Paso 1 del pedido DELIVERY: a quién se le entrega, quién lo recibe y quién lo lleva.
+     Al continuar se abre la pantalla de productos (el formulario se envía normal, no por fetch). -->
+<div class="contenedor-formulario">
+  <h2>Nuevo pedido delivery</h2>
+
+  <% if (clientes.length === 0 || repartidores.length === 0 || meseros.length === 0) { %>
+    <div class="cjaError">
+      Para crear un delivery necesitas al menos:
+      <%= clientes.length === 0 ? "un cliente, " : "" %>
+      <%= repartidores.length === 0 ? "un repartidor, " : "" %>
+      <%= meseros.length === 0 ? "un usuario mesero" : "" %>
+      (regístralos desde el menú Personas y Clientes).
+    </div>
+  <% } else { %>
+    <form action="/administrador/delivery/productos" method="POST">
+
+      <div class="grupo-campo">
+        <label for="codCliente">Cliente</label>
+        <select id="codCliente" name="codCliente" required onchange="llenarDireccionCliente(this)">
+          <option value="" data-direccion="">Elige el cliente</option>
+          <% clientes.forEach((c) => { %>
+            <option value="<%= c.pacecodcli %>" data-direccion="<%= c.cacedircli %>"><%= c.cacerazsoc %> · <%= c.cacetelcli %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="grupo-campo">
+        <label for="direccion">Dirección de entrega</label>
+        <input type="text" id="direccion" name="direccion" maxlength="250" required
+               placeholder="Dirección del cliente (puedes cambiarla)"
+               oninput="convertirMayusculas(this)" style="text-transform: uppercase" />
+      </div>
+
+      <div class="grupo-campo">
+        <label for="codMesero">Mesero que recibe el pedido</label>
+        <select id="codMesero" name="codMesero" required>
+          <option value="">Elige el mesero</option>
+          <% meseros.forEach((m) => { %>
+            <option value="<%= m.pauscodusu %>"><%= m.nombre %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="grupo-campo">
+        <label for="codRepartidor">Repartidor</label>
+        <select id="codRepartidor" name="codRepartidor" required>
+          <option value="">Elige el repartidor</option>
+          <% repartidores.forEach((r) => { %>
+            <option value="<%= r.parpcodrep %>"><%= r.nombre %> · <%= r.carptipveh %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="acciones-formulario">
+        <button type="submit" class="boton boton-primario">Continuar con los productos</button>
+        <button type="button" class="boton boton-secundario" onclick="ActualizarContenido('/administrador/resumen')">Cancelar</button>
+      </div>
+    </form>
+  <% } %>
+</div>

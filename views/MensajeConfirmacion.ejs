@@ -1,0 +1,12 @@
+<!-- Confirmación para restablecer la contraseña de un usuario (panel del administrador) -->
+<div class="caja-contenedor-mensaje">
+  <%- include('parciales/Mensaje', {
+        tipo: 'aviso',
+        titulo: '¿Restablecer la contraseña?',
+        texto: `La contraseña de ${usuario.capsnomper} ${usuario.capsapepat} ${usuario.capsapemat || ''} volverá a ser su número de carnet y deberá cambiarla al ingresar.`,
+        botones: [
+          { texto: 'Cancelar', onclick: "ActualizarContenido('/usuario/lista')", estilo: 'secundario' },
+          { texto: 'Sí, restablecer', onclick: `ActualizarContenido('/usuario/siResetearClave/${usuario.pauscodusu}')`, estilo: 'primario' }
+        ]
+      }) %>
+</div>

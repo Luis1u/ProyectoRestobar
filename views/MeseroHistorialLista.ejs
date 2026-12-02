@@ -1,0 +1,80 @@
+<%
+  // "apedpro-00000000012" -> "12"
+  const numero = (codigo) => String(codigo).replace(/^.*?(\d+)$/, "$1").replace(/^0+/, "");
+  // "EN_PREPARACION" -> "EN PREPARACIÓN"...
+  const textos = { ESPERA: "En espera", EN_PREPARACION: "En preparación", LISTO: "Listo", ENTREGADO: "Entregado", CANCELADO: "Cancelado" };
+%>
+<% if (historial.length === 0) { %>
+    <div class="sin-pedidos">
+        <div class="icono-vacio"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></div>
+        <h3>Todavía no hiciste pedidos hoy</h3>
+        <p>Tus pedidos aparecerán aquí.</p>
+    </div>
+<% } else { %>
+    <p class="resumen"><%= historial.length %> pedido(s) hoy</p>
+
+    <div class="pedidos">
+        <% historial.forEach((ped) => { %>
+            <article class="pedido">
+                <div class="mesa"><%= etiquetaMesa(ped.mesa) %></div>
+
+                <div class="datos">
+                    <div class="dato"><span>Pedido</span><strong>#<%= numero(ped.codigo) %></strong></div>
+                    <div class="dato"><span>Hora</span><strong><%= String(ped.hora).slice(0, 5) %></strong></div>
+                    <% if (ped.personas > 0) { %><div class="dato"><span>Personas</span><strong><%= ped.personas %></strong></div><% } %>
+                    <% if (ped.repartidor) { %><div class="dato"><span>Repartidor</span><strong><%= ped.repartidor %></strong></div><% } %>
+
+                    <!-- Cada parte: estado + quién la preparó (solo si el pedido la tiene) -->
+                    <% if (ped.cocina) { %>
+                        <div class="dato">
+                            <span>Cocina</span>
+                            <span class="dato-valor">
+                                <% if (ped.cocinero) { %><small><%= ped.cocinero %></small><% } %>
+                                <span class="estado estado-<%= ped.cocina %>"><%= [ped.cocina] %></span>
+                            </span>
+                        </div>
+                    <% } %>
+                    <% if (ped.bar) { %>
+                        <div class="dato">
+                            <span>Bar</span>
+                            <span class="dato-valor">
+                                <% if (ped.bartender) { %><small><%= ped.bartender %></small><% } %>
+                                <span class="estado estado-<%= ped.bar %>"><%= textos[ped.bar] %></span>
+                            </span>
+                        </div>
+                    <% } %>
+
+                    <!-- Si el pedido se canceló completo, no hay nada que cobrar -->
+                    <% if (!ped.cancelado) { %>
+                        <div class="dato">
+                            <span>Caja</span>
+                            <span class="estado <%= ped.cobrado ? 'estado-COBRADO' : 'estado-ESPERA' %>"><%= ped.cobrado ? "COBRADO" : "POR COBRAR" %></span>
+                        </div>
+                    <% } %>
+                </div>
+
+                <div class="productos">
+                    <div class="productos-titulo">PRODUCTOS</div>
+                    <% ped.productos.forEach((pro) => { %>
+                        <div class="producto">
+                            <div class="producto-nombre">
+                                <span class="cantidad"><%= pro.cadpcandet %>x</span>
+                                <span class="nombre"><%= pro.capdnompro %></span>
+                            </div>
+                            <% if (pro.cadpnotdet) { %>
+                                <div class="observacion"><span class="observacion-etiqueta">Nota:</span> <%= pro.cadpnotdet %></div>
+                            <% } %>
+                        </div>
+                    <% }) %>
+                    <% if (ped.productos.length === 0) { %>
+                        <div class="sin-productos">Sin productos (cancelado)</div>
+                    <% } %>
+                </div>
+
+                <div class="total-pedido">
+                    TOTAL <strong>Bs. <%= ped.total.toFixed(2) %></strong>
+                </div>
+            </article>
+        <% }) %>
+    </div>
+<% } %>

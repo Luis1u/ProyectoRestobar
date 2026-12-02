@@ -1,0 +1,203 @@
+@import url("/css/Paleta.css"); /* colores del sistema */
+
+    
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--fuente);
+        }
+
+        /* Centrar todo vertical y horizontalmente */
+        body {
+            background-color: var(--c-fondo);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Tarjeta contenedora adaptable */
+        .contenedor-formulario {
+            background-color: var(--c-blanco);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .contenedor-formulario h2 {
+            margin-bottom: 20px;
+            color: var(--c-oscuro);
+            font-size: 1.5rem;
+        }
+
+        /* Cuadrícula para las cajas cuadradas de mesas */
+        .grid-mesas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* Tarjeta cuadrada en forma de enlace (<a>) */
+        .tarjeta-mesa {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            aspect-ratio: 1 / 1; /* Garantiza que sea siempre un cuadrado perfecto */
+            padding: 10px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            background-color: var(--c-fondo-suave);
+            color: var(--c-texto-medio);
+            border: 1px solid var(--c-borde-fuerte);
+        }
+        /* Colores de estado: fondo suave + borde + texto del mismo tono */
+        .LIBRE {
+            background-color: var(--c-exito-suave);
+            border-color: var(--c-exito-borde);
+            color: var(--c-exito);
+        }
+        .OCUPADO {
+            background-color: var(--c-peligro-suave);
+            border-color: var(--c-peligro-borde);
+            color: var(--c-peligro);
+        }
+        .ESPERA {
+            background-color: var(--c-aviso-suave);
+            border-color: var(--c-aviso-borde);
+            color: var(--c-aviso);
+        }
+
+        .tarjeta-mesa:hover {
+           
+            transform: translateY(-2px);
+        }
+
+        .tarjeta-mesa span {
+            display: block;
+            margin-top: 4px;
+            font-size: 0.8rem;
+            font-weight: 400;
+        }
+
+        /* Botón inferior de retorno */
+        .boton {
+            display: block;
+            padding: 12px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .boton-secundario {
+            background-color: var(--c-fondo-suave);
+            color: var(--c-texto-medio);
+            border: 1px solid var(--c-borde-fuerte);
+        }
+
+        .boton-secundario:hover {
+            background-color: var(--c-borde);
+            color: var(--c-oscuro);
+        }
+
+        /* Textos de ayuda y de "no hay mesas" */
+        .texto-ayuda {
+            margin: -10px 0 18px;
+            color: var(--c-texto-suave);
+            font-size: 0.85rem;
+        }
+        .texto-vacio {
+            margin-bottom: 20px;
+            padding: 20px;
+            border: 2px dashed var(--c-borde-fuerte);
+            border-radius: 8px;
+            color: var(--c-texto-suave);
+        }
+
+        /* Tarjeta ancha "Para llevar" encima de las mesas */
+        .tarjeta-llevar {
+            display: block;
+            margin-bottom: 15px;
+            padding: 14px;
+            border: 1px solid var(--c-primario-borde);
+            border-radius: 8px;
+            background-color: var(--c-primario-suave);
+            color: var(--c-primario);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .tarjeta-llevar span {
+            display: block;
+            margin-top: 2px;
+            font-size: 0.8rem;
+            font-weight: 400;
+        }
+        .tarjeta-llevar:hover {
+            background-color: var(--c-primario-borde);
+        }
+
+        /* Pantalla "Para llevar": buscador y lista de clientes */
+        .buscador-cliente {
+            width: 100%;
+            margin-bottom: 14px;
+            padding: 11px 12px;
+            border: 1px solid var(--c-borde-fuerte);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+        .buscador-cliente:focus {
+            border-color: var(--c-primario);
+            box-shadow: 0 0 0 3px var(--c-primario-suave);
+        }
+        .lista-clientes {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 18px;
+            max-height: 55vh;
+            overflow-y: auto;
+        }
+        .tarjeta-cliente {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--c-borde);
+            border-radius: 8px;
+            background: var(--c-blanco);
+            color: var(--c-oscuro);
+            text-align: left;
+            text-decoration: none;
+            font-size: 0.95rem;
+        }
+        .tarjeta-cliente span {
+            color: var(--c-texto-suave);
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+        .tarjeta-cliente:hover {
+            border-color: var(--c-primario);
+            background: var(--c-primario-suave);
+        }
+
+        /* Celulares chicos: menos espacio y mesas más pequeñas */
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .contenedor-formulario { padding: 20px 14px; }
+            .grid-mesas { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; }
+        }
+    

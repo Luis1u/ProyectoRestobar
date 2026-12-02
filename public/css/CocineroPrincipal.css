@@ -1,0 +1,116 @@
+@import url("/css/Paleta.css"); /* colores del sistema */
+
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: var(--fuente);
+    }
+
+    body {
+      background-color: var(--c-fondo);
+      color: var(--c-oscuro);
+      padding-top: 0; /* el encabezado es 'sticky': ocupa su propio espacio */
+      padding-bottom: 20px;
+    }
+
+    /* En PC las tarjetas se acomodan en varias columnas; en celular, una sola */
+    .contenedor-principal {
+      max-width: 1240px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+    }
+
+    /* CONTENEDOR FIJO EN LA PARTE SUPERIOR */
+    .header-fijo-container {
+      position: sticky; /* se queda arriba al bajar, aunque las pestañas ocupen 2 líneas */
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      border-bottom: 1px solid var(--c-borde);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .header-fijo-contenido {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 12px 4px 0 4px;
+    }
+
+    .encabezado {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .encabezado h2 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--c-oscuro);
+      letter-spacing: -0.02em;
+    }
+
+    .encabezado h3 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--c-texto-suave);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 2px;
+    }
+
+    /* BARRA DE FILTROS DESLIZABLE */
+    .barra-filtros {
+      flex-wrap: wrap;
+      justify-content: center;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      scrollbar-width: none; /* Oculta scrollbar en Firefox */
+    }
+
+    .barra-filtros::-webkit-scrollbar {
+      display: none; /* Oculta scrollbar en Chrome/Safari */
+    }
+
+    .boton-filtro {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border: 1px solid var(--c-borde);
+      background-color: var(--c-blanco);
+      color: var(--c-texto-suave);
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .boton-filtro.activo {
+      background-color: var(--c-oscuro);
+      color: var(--c-blanco);
+      border-color: var(--c-oscuro);
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.15);
+    }
+
+    /* CONTENEDOR DE TARJETAS */
+    .lista-pedidos {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ESTILOS DE LA TARJETA DE PEDIDO */
+    /* Las tarjetas de pedido usan PedidosEspera.css (compartido con bar, caja e historial) */
+
+    /* Cerrar sesión: rojo con borde, sin relleno (no es la acción principal) */
+    .cierre{
+      background-color: var(--c-blanco);
+      color: var(--c-peligro);
+      border-color: var(--c-peligro-borde);
+    }
+  
