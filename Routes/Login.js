@@ -9,7 +9,7 @@ const router = Router();
 router.get("/", (req, res) => {
   res.sendFile(path.join(process.cwd(), "public", "Login.html"));
 });
-
+// esto es una prueba
 router.post("/inicio", async (req, res) => {
   //validacion de credenciales
   const { usuario, clave } = req.body;
